@@ -23,22 +23,23 @@ flowchart TD
     
     %% 몬스터 전투 분기점
     FightMonster --> CalculateLevelupStat
-    FightMonster --> CheckDropItem
+    FightMonster --> TryLootDroppedItem
     FightMonster -.-> EnterField
     
     %% 개인룸 분기점
-    EnterMyRoom --> CheckPlayerEquipment
-    EnterMyRoom --> CheckPlayerInventoryItem
-    EnterMyRoom --> CheckPlayerStat
+    EnterMyRoom --> EnterPlayerCurrentEquipmentState
+    EnterMyRoom --> EnterPlayerCurrentInventoryState
+    EnterMyRoom --> ShowPlayerStat
     
     %% 플레이어 장비 상호작용
-    CheckPlayerEquipment --> EquipArmor
-    CheckPlayerEquipment --> UnEquipArmor
+    EnterPlayerCurrentEquipmentState --> Boolean_TryUnEquipArmor
+    EnterPlayerCurrentEquipmentState --> Boolean_TryEquipArmor
+    EnterPlayerCurrentEquipmentState --> Boolean_TryShowCurrentEquipmentInfo
 	
 	%% 플레이어 인벤토리 상호작용
-	CheckPlayerInventoryItem --> CheckInventoryItemInfo
-	CheckPlayerInventoryItem --> ChangeItemPosition
-	CheckPlayerInventoryItem --> DeleteInventoryItem
+	EnterPlayerCurrentInventoryState --> ShowInventoryItemInfo
+	EnterPlayerCurrentInventoryState --> Boolean_TryMoveInventoryItem
+	EnterPlayerCurrentInventoryState --> Boolean_TryDeleteInventoryItem
 	
 	%% 상점 분기점
 	EnterShop --> EnterItemBuyingState
@@ -49,5 +50,6 @@ flowchart TD
 	
 	%% 상점 판매 상호작용
 	EnterItemSellingState --> SellItemToShop
+	
 
 ```
