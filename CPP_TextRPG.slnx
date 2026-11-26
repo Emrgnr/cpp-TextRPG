@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CPP_TextRPG/CPP_TextRPG.vcxproj" Id="d6dd47a4-1dfb-4ca7-9485-22739c1c1e62" />
+</Solution>

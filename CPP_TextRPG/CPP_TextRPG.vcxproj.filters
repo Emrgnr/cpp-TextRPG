@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="source">
+      <UniqueIdentifier>{c960ca9a-c57d-4fac-ba57-d1ccd9a5714c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="header">
+      <UniqueIdentifier>{ae34e704-a6fb-4d47-a3c2-62a40de2a4d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\src_Branch">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="source\main">
+      <UniqueIdentifier>{52a2cce7-bd85-4768-9f0c-91057c5cfbec}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="mainBranch.cpp">
+      <Filter>source\src_Branch</Filter>
+    </ClCompile>
+    <ClCompile Include="fieldBranch.cpp">
+      <Filter>source\src_Branch</Filter>
+    </ClCompile>
+    <ClCompile Include="townBranch.cpp">
+      <Filter>source\src_Branch</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerInfo.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="MonsterInfo.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="myRoomBranch.cpp">
+      <Filter>source\src_Branch</Filter>
+    </ClCompile>
+    <ClCompile Include="InventoryInfo.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="shopBranch.cpp">
+      <Filter>source\src_Branch</Filter>
+    </ClCompile>
+    <ClCompile Include="ItemInfo.cpp">
+      <Filter>source</Filter>
+    </ClCompile>
+    <ClCompile Include="lobbyBranch.cpp">
+      <Filter>source\src_Branch</Filter>
+    </ClCompile>
+    <ClCompile Include="CPP_TextRPG.cpp">
+      <Filter>source\main</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="InventoryInfo.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="ItemInfo.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="MonsterInfo.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerInfo.h">
+      <Filter>source</Filter>
+    </ClInclude>
+    <ClInclude Include="mainBranch.h">
+      <Filter>source\src_Branch</Filter>
+    </ClInclude>
+    <ClInclude Include="fieldBranch.h">
+      <Filter>source\src_Branch</Filter>
+    </ClInclude>
+    <ClInclude Include="lobbyBranch.h">
+      <Filter>source\src_Branch</Filter>
+    </ClInclude>
+    <ClInclude Include="townBranch.h">
+      <Filter>source\src_Branch</Filter>
+    </ClInclude>
+    <ClInclude Include="myRoomBranch.h">
+      <Filter>source\src_Branch</Filter>
+    </ClInclude>
+    <ClInclude Include="shopBranch.h">
+      <Filter>source\src_Branch</Filter>
+    </ClInclude>
+    <ClInclude Include="CreatureInfo.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="Type.h">
+      <Filter>header</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
