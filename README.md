@@ -1,7 +1,7 @@
 - 강의나 책을 따라가면서 배운 내용들을 하나하나씩 TextRPG에 적용시켜보는 프로젝트.
 - C++ 기본 문법부터 추후 게임 서버까지 붙이는게 주 목표
 
-## 현재 시스템 구조
+## 전체 구조 (핵심 기능별 동작 흐름)
 ```mermaid
 flowchart TD
 	%% 메인 분기점
@@ -50,6 +50,20 @@ flowchart TD
 	
 	%% 상점 판매 상호작용
 	EnterItemSellingState --> SellItemToShop
+
+```
+
+## 전체 구조 (파일 분할 관리 흐름)
+```mermaid
+flowchart TD
+	%% 메인 분기점
+	main --> lobbyBranch
+	lobbyBranch --> mainBranch
+	mainBranch --> townBranch
 	
+    %% 광장 분기점
+    townBranch --> fieldBranch
+    townBranch --> myRoomBranch
+    townBranch --> shopBranch
 
 ```
