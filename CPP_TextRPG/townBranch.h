@@ -10,6 +10,6 @@ enum TOWN_STATE
 };
 
 // Town Branch
-void EnterField(PlayerInfo* playerInfo);
+void EnterField(PlayerInfoT& playerInfo);
 void EnterMyRoom(PlayerInfo* playerInfo);
-void EnterShop(PlayerInfo* playerInfo);
+void EnterShop(PlayerInfoT& playerInfo);

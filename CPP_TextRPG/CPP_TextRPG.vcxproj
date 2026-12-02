@@ -148,21 +148,27 @@
     <ClCompile Include="lobbyBranch.cpp" />
     <ClCompile Include="mainBranch.cpp" />
     <ClCompile Include="MonsterInfo.cpp" />
+    <ClCompile Include="MonsterStat.cpp" />
     <ClCompile Include="myRoomBranch.cpp" />
     <ClCompile Include="PlayerInfo.cpp" />
+    <ClCompile Include="PlayerStat.cpp" />
     <ClCompile Include="shopBranch.cpp" />
     <ClCompile Include="townBranch.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CreatureStat.h" />
     <ClInclude Include="CreatureInfo.h" />
     <ClInclude Include="fieldBranch.h" />
     <ClInclude Include="InventoryInfo.h" />
     <ClInclude Include="ItemInfo.h" />
+    <ClInclude Include="ItemNumber.h" />
     <ClInclude Include="lobbyBranch.h" />
     <ClInclude Include="mainBranch.h" />
     <ClInclude Include="MonsterInfo.h" />
+    <ClInclude Include="MonsterStat.h" />
     <ClInclude Include="myRoomBranch.h" />
     <ClInclude Include="PlayerInfo.h" />
+    <ClInclude Include="PlayerStat.h" />
     <ClInclude Include="shopBranch.h" />
     <ClInclude Include="townBranch.h" />
     <ClInclude Include="Type.h" />

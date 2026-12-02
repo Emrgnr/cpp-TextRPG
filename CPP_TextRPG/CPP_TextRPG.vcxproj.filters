@@ -49,6 +49,12 @@
     <ClCompile Include="CPP_TextRPG.cpp">
       <Filter>source\main</Filter>
     </ClCompile>
+    <ClCompile Include="MonsterStat.cpp">
+      <Filter>header</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerStat.cpp">
+      <Filter>header</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="InventoryInfo.h">
@@ -85,6 +91,18 @@
       <Filter>header</Filter>
     </ClInclude>
     <ClInclude Include="Type.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="CreatureStat.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="MonsterStat.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="ItemNumber.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerStat.h">
       <Filter>header</Filter>
     </ClInclude>
   </ItemGroup>

@@ -7,38 +7,46 @@
 #include <iostream>
 
 // Town Branch
-void EnterField(PlayerInfo* playerInfo)
+void EnterField(PlayerInfoT& playerInfo)
 {
 	bool exitField = false;
 
-	while (playerInfo->isDead == false && exitField == false)
+	while (playerInfo.IsDead() == false && exitField == false)
 	{
-		MonsterInfo monsterInfo;
 		std::cout << "---------------------------------" << std::endl;;
 		std::cout << "필드에 입장했습니다!" << std::endl << std::endl;
 		std::cout << "필드에서는 몬스터를 처치할 수 있습니다." << std::endl;
 		std::cout << "---------------------------------" << std::endl;
 
 		std::cout << "[PLAYER]" << std::endl;
-		std::cout << "Name  : " << playerInfo->name << std::endl;
-		std::cout << "Level : " << playerInfo->level << std::endl;
-		std::cout << "Exp   : " << playerInfo->exp << std::endl;
-		std::cout << "HP    : " << playerInfo->hp << std::endl;
-		std::cout << "ATT   : " << playerInfo->att << std::endl;
-		std::cout << "DEF   : " << playerInfo->def << std::endl;
+		std::cout << "Name  : " << playerInfo.GetName() << std::endl;
+		std::cout << "Level : " << playerInfo.GetLevel() << std::endl;
+		std::cout << "Exp   : " << playerInfo.GetExp() << std::endl;
+		std::cout << "HP    : " << playerInfo.GetHp() << std::endl;
+		std::cout << "ATT   : " << playerInfo.GetAtt() << std::endl;
+		std::cout << "DEF   : " << playerInfo.GetDef() << std::endl;
 
-		CreateMonster(&monsterInfo);
+		MonsterInfoT monsterInfo = CreateMonster();
+
+		std::cout << "---------------------------------" << std::endl;
+		std::cout << monsterInfo.GetName() << " 몬스터가 나타났다 ! " << std::endl;
+		std::cout << "Level : " << monsterInfo.GetLevel() << std::endl;
+		std::cout << "Exp   : " << monsterInfo.GetRewardExp() << std::endl;
+		std::cout << "HP    : " << monsterInfo.GetHp() << std::endl;
+		std::cout << "ATT   : " << monsterInfo.GetAtt() << std::endl;
+		std::cout << "DEF   : " << monsterInfo.GetDef() << std::endl;
+		std::cout << "---------------------------------" << std::endl;
 
 		std::cout << "(1) 전투 하기 (2) 몬스터 재탐색 (3) 광장으로 이동" << std::endl;
 		std::cout << "> ";
 
-		int input;
-		std::cin >> input;
+		int switchInput;
+		std::cin >> switchInput;
 
-		switch (input)
+		switch (switchInput)
 		{
 		case FIELD_STATE::FIELD_FIGHT:
-			FightMonster(playerInfo, &monsterInfo);
+			FightMonster(playerInfo, monsterInfo);
 			break;
 
 		case FIELD_STATE::FIELD_SEARCH:
@@ -94,7 +102,7 @@ void EnterMyRoom(PlayerInfo* playerInfo)
 	}
 
 }
-void EnterShop(PlayerInfo* playerInfo)
+void EnterShop(PlayerInfoT& playerInfo)
 {
 	bool exitShop = false;
 
@@ -103,16 +111,16 @@ void EnterShop(PlayerInfo* playerInfo)
 		std::cout << "---------------------------------" << std::endl;
 		std::cout << "상점에 오신걸 환영합니다 !" << std::endl << std::endl;
 		std::cout << "상점에서는 돈으로 아이템을 구매하거나, 아이템을 판매하여 돈을 얻을 수 있습니다. " << std::endl;
-		std::cout << "현재 소유한 금액 : " << playerInfo->money << "원" << std::endl;
+		std::cout << "현재 소유한 금액 : " << playerInfo.GetMoney() << "원" << std::endl;
 		std::cout << "원하시는 행동을 선택해주세요" << std::endl;
 		std::cout << "---------------------------------" << std::endl;
 		std::cout << "(1) 구매하기 (2) 판매하기 (3) 나가기" << std::endl;
 		std::cout << ">";
 
-		int input;
-		std::cin >> input;
+		int switchInput;
+		std::cin >> switchInput;
 
-		switch (input)
+		switch (switchInput)
 		{
 		case 1:
 			// 구매하기

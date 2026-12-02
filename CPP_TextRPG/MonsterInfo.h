@@ -1,5 +1,8 @@
 #pragma once
 #include "CreatureInfo.h"
+#include "MonsterStat.h"
+#include "ItemNumber.h"
+
 
 enum MONSTER_NUMBER
 {
@@ -7,16 +10,44 @@ enum MONSTER_NUMBER
 	SLIME,
 	ORC
 };
-
 struct DropItem
 {
 	int itemId = -1;
 	int dropRate = 0;
 };
+
 struct MonsterInfo : CreatureInfo
 {
 	DropItem dropTable[5];
 	int dropCount = 0;
+};
+
+class MonsterInfoT : public CreatureInfoT
+{
+public:
+	MonsterInfoT() : CreatureInfoT(), _rewardExp(0), _dropTable()
+	{
+
+	}
+	MonsterInfoT(const MonsterStat& stat) : CreatureInfoT(stat.base), _rewardExp(stat.rewardExp), _dropTable()
+	{
+
+	}
+public:
+	int GetRewardExp() const { return _rewardExp; }
+	int GetDropCount() const
+	{
+		int count = 0;
+		while (count < MAX_DROP_COUNT && _dropTable[count].itemId != -1)
+			count++;
+		return count;
+	}
+	int TGetMonsterDropItemId() const;
+public:
+
+private:
+	int _rewardExp;
+	DropItemT _dropTable[MAX_DROP_COUNT];
 };
 
 // 초기 몬스터 스탯 테이블(설계도)

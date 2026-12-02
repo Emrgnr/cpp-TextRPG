@@ -10,9 +10,9 @@ enum FIELD_STATE
 };
 
 // Field Branch
-void CreateMonster(MonsterInfo* monsterInfo);
-void FightMonster(PlayerInfo* playerInfo, MonsterInfo* monsterInfo);
+MonsterInfoT CreateMonster();
+void FightMonster(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo);
 
 // Field Helper
 void CalculateLevelUpStat(PlayerInfo* playerInfo);
-void TryLootDroppedItem(PlayerInfo* playerInfo, MonsterInfo* monsterInfo);
+void TryLootDroppedItem(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo);

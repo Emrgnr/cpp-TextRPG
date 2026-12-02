@@ -7,8 +7,11 @@ static bool exitGame = false;
 void GameStart()
 {
 	PlayerInfo player;
-	int input;
 
+	// 생성자 초기화
+	PlayerInfoT playerT;
+	int input;
+	
 	while (!exitGame)
 	{
 		std::cout << "---------------------------------" << std::endl;
@@ -25,23 +28,23 @@ void GameStart()
 		switch (input)
 		{
 		case LOBBY_STATE::LOBBY_CHOOSECHARACTER:
-			if (player.isMade)
+			if (playerT.IsMade())
 			{
 				std::cout << "이미 생성된 캐릭터가 있습니다 !" << std::endl << std::endl;
 				std::cout << "광장으로 이동해주세요. " << std::endl;
 				break;
 			}
-			ChooseCharacter(&player);
+			ChooseCharacter(&playerT);
 			break;
 
 		case LOBBY_STATE::LOBBY_TOWN:
-			if (!player.isMade)
+			if (playerT.IsMade())
 			{
 				std::cout << "현재 생성된 캐릭터가 없습니다." << std::endl << std::endl;
 				std::cout << "캐릭터를 먼저 생성해주세요." << std::endl;
 				break;
 			}
-			EnterTown(&player);
+			EnterTown(playerT);
 			break;
 		case LOBBY_STATE::LOBBY_GAMEEXIT:
 			std::cout << "게임을 종료합니다." << std::endl;

@@ -1,6 +1,65 @@
 #include "PlayerInfo.h"
 #include <iostream>
 
+AddItemResult PlayerInfoT::TryAddItemToInventory(int itemId, int count = 1)
+{
+	const ItemInfo& info = GetItemInfo(itemId);
+	const bool stackable = CanStack(info);
+
+	// 스택 가능하면 기존 칸부터 찾기
+	if (stackable == true)
+	{
+		for (int i = 0; i < 10; i++)
+		{
+			for (int j = 0; j < 10; j++)
+			{
+				if (_inventory[i][j].item.id == itemId)
+				{
+					_inventory[i][j].count += count;
+					return AddItemResult::Stacked;
+				}
+			}
+		}
+	}
+	// 빈 칸 찾기
+	for (int i = 0; i < 10; i++)
+	{
+		for (int j = 0; j < 10; j++)
+		{
+			if (_inventory[i][j].item.id == -1)
+			{
+				_inventory[i][j].item = info;
+				if (stackable == false)
+				{
+					// Item 고유 Id. 
+					// TODO : ItemInfo 클래스 static 멤버 추가. 
+					//_inventory[i][j].item.instanceId = newInstanceID++;
+				}
+				_inventory[i][j].count = count;
+				return AddItemResult::NewSlot;
+			}
+		}
+	}
+	return AddItemResult::Full;
+}
+AddItemResult PlayerInfoT::TryBuyItemToShop(int itemId, int buyCount)
+{
+	const ItemInfo& info = GetItemInfo(itemId);
+	const bool stackable = CanStack(info);
+
+	int totalPrice = info.price * buyCount;
+
+	if (!HasMoney(totalPrice))
+		return AddItemResult::NoMoney;
+	
+	AddItemResult result = TryAddItemToInventory(info.id);
+
+	if (result != AddItemResult::Full)
+		SpendMoney(totalPrice);
+
+	return result;
+
+}
 int GetPlayerMaxHP(const PlayerInfo* playerInfo)
 {
 	int baseHp = playerStatTable[playerInfo->type - 1].hp;
@@ -8,8 +67,8 @@ int GetPlayerMaxHP(const PlayerInfo* playerInfo)
 	return baseHp + (int)(baseHp * growthRate);
 };
 int GetCurrentPlayerMaxExpOfPlayeLevel(const PlayerInfo* playerinfo)
-{ 
-	return playerinfo->level * 100; 
+{
+	return playerinfo->level * 100;
 };
 void ShowPlayerStat(const PlayerInfo* playerInfo)
 {
