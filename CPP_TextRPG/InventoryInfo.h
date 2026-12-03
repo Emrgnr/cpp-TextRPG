@@ -17,5 +17,5 @@ struct InventorySlot
 };
 
 // 인벤토리 공용 함수
-bool Boolean_TryShowInventoryItem(PlayerInfo* playerInfo, int  itemMap[100]);
+int TryShowInventoryItem(PlayerInfo* playerInfo, int  itemMap[100]);
 void CleanInventoryItem(ItemInfo* item);

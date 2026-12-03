@@ -1,65 +1,98 @@
 #include "PlayerInfo.h"
 #include <iostream>
 
-AddItemResult PlayerInfoT::TryAddItemToInventory(int itemId, int count = 1)
+InventoryAddItemState PlayerInfoT::ReturnStateAddItem(const ItemInfo& item)
 {
-	const ItemInfo& info = GetItemInfo(itemId);
-	const bool stackable = CanStack(info);
-
-	// 스택 가능하면 기존 칸부터 찾기
-	if (stackable == true)
-	{
-		for (int i = 0; i < 10; i++)
-		{
-			for (int j = 0; j < 10; j++)
-			{
-				if (_inventory[i][j].item.id == itemId)
-				{
-					_inventory[i][j].count += count;
-					return AddItemResult::Stacked;
-				}
-			}
-		}
-	}
-	// 빈 칸 찾기
-	for (int i = 0; i < 10; i++)
-	{
-		for (int j = 0; j < 10; j++)
-		{
-			if (_inventory[i][j].item.id == -1)
-			{
-				_inventory[i][j].item = info;
-				if (stackable == false)
-				{
-					// Item 고유 Id. 
-					// TODO : ItemInfo 클래스 static 멤버 추가. 
-					//_inventory[i][j].item.instanceId = newInstanceID++;
-				}
-				_inventory[i][j].count = count;
-				return AddItemResult::NewSlot;
-			}
-		}
-	}
-	return AddItemResult::Full;
+	return FindSlotForAdd(item).state;
 }
-AddItemResult PlayerInfoT::TryBuyItemToShop(int itemId, int buyCount)
+InventoryRemoveItemState PlayerInfoT::ReturnStateRemoveItem(const ItemInfo& item, int count)
 {
-	const ItemInfo& info = GetItemInfo(itemId);
-	const bool stackable = CanStack(info);
+	return FindSlotForRemove(item, count).state;
+}
 
-	int totalPrice = info.price * buyCount;
-
-	if (!HasMoney(totalPrice))
-		return AddItemResult::NoMoney;
+InventoryAddItemState PlayerInfoT::BuyItemToShop(const ItemInfo& item, int buyCount)
+{
+	int totalPrice = item.price * buyCount;
 	
-	AddItemResult result = TryAddItemToInventory(info.id);
+	InventoryAddItemState result = ReturnStateAddItem(item);
 
-	if (result != AddItemResult::Full)
-		SpendMoney(totalPrice);
+	if (result != InventoryAddItemState::Full)
+	{
+		if (TryAddItem(item, buyCount) == true)
+			ModifyMoney(-totalPrice);
+		else
+			return InventoryAddItemState::Error;
+	}
+	return result;
+}
+
+InventoryRemoveItemState PlayerInfoT::SellItemToShop(const ItemInfo& item, int sellCount)
+{
+	int totalPrice = item.price * sellCount;
+
+	InventoryRemoveItemState result = ReturnStateRemoveItem(item, sellCount);
+
+	if (result != (InventoryRemoveItemState::NotFound || InventoryRemoveItemState::NotEnough))
+	{
+		if (TryRemoveItem(item, sellCount) == true)
+			ModifyMoney(totalPrice);
+		else
+			return InventoryRemoveItemState::Error;
+	}
 
 	return result;
-
 }
+
+// 특정 인벤토리 칸에 있는 아이템의 정보를 보여준다.
+ItemInfo PlayerInfoT::GetInventoryItemInfo(int index) const
+{
+	return _inventory[index / 10][index % 10].item;
+}
+bool PlayerInfoT::IsInventorySlotEmpty(int index) const
+{
+	if (_inventory[index / 10][index % 10].item.id == -1)
+		return true;
+	return false;
+}
+PlayerInfoT::SlotResultForAdd PlayerInfoT::FindSlotForAdd(const ItemInfo& item) const
+{
+	// 스택 상한이 정해져있다면 추가
+	if (item.stackable == true)
+	{
+		for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+		{
+			if (_inventory[slotIndex / 10][slotIndex % 10].item.id == item.id)
+				return { slotIndex, InventoryAddItemState::Stacked };
+		}
+	}
+
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+	{
+		if (_inventory[slotIndex / 10][slotIndex % 10].item.id == -1)
+		{
+			return { slotIndex, InventoryAddItemState::EmptySlot };
+		}
+	}
+
+	return { -1, InventoryAddItemState::Full };
+}
+PlayerInfoT::SlotResultForRemove PlayerInfoT::FindSlotForRemove(const ItemInfo& item, int removeCount) const
+{
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+	{
+		if (_inventory[slotIndex / 10][slotIndex % 10].item.id == item.id)
+		{
+			if (_inventory[slotIndex / 10][slotIndex % 10].count < 1)
+				return { slotIndex, InventoryRemoveItemState::RemovedAll };
+			if (_inventory[slotIndex / 10][slotIndex % 10].count < removeCount)
+				return { -1, InventoryRemoveItemState::NotEnough };
+
+			return { slotIndex, InventoryRemoveItemState::Removed };
+		}
+	}
+	return { -1, InventoryRemoveItemState::NotFound };
+}
+
 int GetPlayerMaxHP(const PlayerInfo* playerInfo)
 {
 	int baseHp = playerStatTable[playerInfo->type - 1].hp;

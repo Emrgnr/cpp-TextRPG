@@ -24,9 +24,15 @@ void FightMonster(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo)
 		if (monsterInfo.IsDead() == true)
 		{
 			std::cout << "몬스터를 처치했습니다!" << std::endl;
+			playerInfo.GainExp(monsterInfo.GetRewardExp());
 
-			int levelUpCount = playerInfo.GainExpTryLevelUp(monsterInfo.GetRewardExp());
-
+			int levelUpCount = 0;
+			while (playerInfo.CanLevelUp() == true)
+			{
+				playerInfo.LevelUp();
+				levelUpCount++;
+			}
+			
 			for(int i = 0; i < levelUpCount; i++)
 			{
 				// TODO : 얼마나 스탯 강화됐는지 레벨업 할때마다 보여주기
@@ -75,18 +81,18 @@ void TryLootDroppedItem(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo)
 
 	const ItemInfo& info = GetItemInfo(droppedItemId);
 
-	switch (playerInfo.TryAddItemToInventory(droppedItemId))
+	switch (playerInfo.ReturnStateAddItem(info))
 	{
-	case AddItemResult::Stacked:
+	case InventoryAddItemState::Stacked:
 		std::cout << info.name << " 아이템을 추가 흭득했다 !" << std::endl;
 		std::cout << "현재 해당 아이템 개수 : " << playerInfo.GetInventoryItemCount(info.id) << "개" << std::endl;
 		break;
-	case AddItemResult::NewSlot:
+	case InventoryAddItemState::EmptySlot:
 		std::cout << "---------------------------------" << std::endl;
 		std::cout << info.name << " 아이템을 흭득했다 !" << std::endl;
 		std::cout << "---------------------------------" << std::endl;
 		break;
-	case AddItemResult::Full:
+	case InventoryAddItemState::Full:
 		std::cout << "빈 슬롯이 없어 장비를 추가할 수 없습니다 !" << std::endl;
 		break;
 	}

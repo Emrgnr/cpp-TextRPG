@@ -5,15 +5,26 @@
 
 
 // 반환 할 "결과"의 역할
-enum AddItemResult
+enum InventoryAddItemState
 {
 	Stacked,
-	NewSlot,
+	EmptySlot,
 	Full,
-	NoMoney
+	Error
+};
+
+enum InventoryRemoveItemState
+{
+	Removed,
+	RemovedAll,
+	NotFound,
+	NotEnough,
+	Error
 };
 
 // PlayerInfo 클래스 생성
+constexpr int INVENTORY_ROW_COUNT = 10;
+constexpr int INVENTORY_COL_COUNT = 10;
 
 class PlayerInfoT : public CreatureInfoT
 {
@@ -36,24 +47,22 @@ public:
 	bool IsMade() const { return _isMade; }
 
 public:
-	int GainExpTryLevelUp(int amount)
+	void GainExp(int amount)
 	{
 		_exp += amount;
-		int levelUpCount = 0;
-		while (_exp >= GetMaxExp())
-		{
-			_exp -= GetMaxExp();
-			LevelUp();
-			levelUpCount++;
-		}
-		return levelUpCount;
+	}
+	bool CanLevelUp() const
+	{
+		if (_exp >= GetMaxExp())
+			return true;
+		return false;
 	}
 	int GetInventoryItemCount(int itemId) const
 	{
 		int itemCount = 0;
-		for (int i = 0; i < 10; i++)
+		for (int i = 0; i < INVENTORY_ROW_COUNT; i++)
 		{
-			for (int j = 0; j < 10; j++)
+			for (int j = 0; j < INVENTORY_COL_COUNT; j++)
 			{
 				if (_inventory[i][j].item.id == itemId)
 					itemCount += _inventory[i][j].count;
@@ -68,20 +77,96 @@ public:
 
 		return false;
 	}
-	void SpendMoney(int price)
+	void ModifyMoney(int price)
 	{
-		_money -= price;
+		_money += price;
 	}
+
+	// 방어용 return bool
+	bool TryAddItem(const ItemInfo& item, int count)
+	{
+		// FindSlot
+		int slotIndex = FindSlotForAdd(item).slotIndex;
+
+		// 인벤토리가 꽉 차지 않은 경우
+		if (slotIndex != -1)
+		{
+			_inventory[slotIndex / 10][slotIndex % 10].item = item;
+			// count값의 초기값이 반드시 0이라는 보장이 있어야한다.
+			_inventory[slotIndex / 10][slotIndex % 10].count += count;
+			return true;
+		}
+		return false;
+	}
+
+	bool TryRemoveItem(const ItemInfo& item, int count)
+	{
+		SlotResultForRemove slotResult = FindSlotForRemove(item, count);
+
+		if (slotResult.slotIndex != -1)
+		{
+			switch (slotResult.state)
+			{
+			case InventoryRemoveItemState::RemovedAll:
+				// 인벤토리 슬롯 재생성
+				// 생성자 호출 -> 임시 객체 -> 소멸자 호출
+				// 영구적인 위치로 복사해서 사용.
+				_inventory[slotResult.slotIndex / 10][slotResult.slotIndex % 10] = InventorySlot();
+				break;
+			case InventoryRemoveItemState::Removed:
+				_inventory[slotResult.slotIndex / 10][slotResult.slotIndex % 10].count -= count;
+				break;
+			}
+		}
+		// 아이디 자체가 없거나 & 삭제할 개수가 충분하지 않은 경우
+		return false;
+	}
+
+
 public:
-	AddItemResult TryAddItemToInventory(int itemId, int count);
-	AddItemResult TryBuyItemToShop(int itemId, int buyCount);
+	InventoryAddItemState ReturnStateAddItem(const ItemInfo& item);
+	InventoryRemoveItemState ReturnStateRemoveItem(const ItemInfo& item, int count = 1);
+
+	InventoryAddItemState BuyItemToShop(const ItemInfo& item, int buyCount);
+	InventoryRemoveItemState SellItemToShop(const ItemInfo& item, int sellCount);
+
+	ItemInfo GetInventoryItemInfo(int index) const;
+	bool IsInventorySlotEmpty(int index) const;
+
+	// private와 public의 차이
+	// 알아야하는 범위를 줄인다.
+	// private는 경계를 좁게 만들어서, 읽을 떄 몰라도 되는 범위가 넒어지게 만든다
+	// 구조의 가치 : 읽을 떄 몰라도 되는 범위가 넒어지게 만든다
+
+
+	// 이걸 합치면 밖으로 새는게 생기는가?
+	// 내부 정보가 public으로 나간다.
+	// 호출하는쪽이 알아야 할게 늘어나는가?
+private:
+
+	// slotIndex는 굳이 밖에서 알 필요가 없다.
+	// 나중에 필요할 때 해도 늦지않다.
+	struct SlotResultForAdd
+	{
+		int slotIndex;
+		InventoryAddItemState state;
+	};
+	SlotResultForAdd FindSlotForAdd(const ItemInfo& item) const;
+	struct SlotResultForRemove
+	{
+		int slotIndex;
+		InventoryRemoveItemState state;
+	};
+	SlotResultForRemove FindSlotForRemove(const ItemInfo& item, int removeCount) const;
 
 private:
 	bool			_isMade;
 	int				_money;
 	int				_exp;
 	ItemInfo		_equipmentList[6];
-	InventorySlot	_inventory[10][10];
+	InventorySlot	_inventory[INVENTORY_ROW_COUNT][INVENTORY_COL_COUNT];
+
+	
 
 };
 

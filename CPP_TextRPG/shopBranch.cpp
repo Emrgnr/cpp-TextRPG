@@ -47,7 +47,7 @@ void EnterItemBuyingState(PlayerInfoT& playerInfo)
 	// 여러개를 구매할 수 있는 아이템이라면
 	if (buyingItemInfo.stackable)
 	{
-		while (buyCount == 1)
+		while (true)
 		{
 			std::cout << "---------------------------------" << std::endl;
 			std::cout << "해당 아이템은 여러개 구매할 수 있습니다." << std::endl;
@@ -78,6 +78,7 @@ void EnterItemBuyingState(PlayerInfoT& playerInfo)
 			}
 
 			buyCount = input;
+			break;
 		}
 	}
 
@@ -86,7 +87,7 @@ void EnterItemBuyingState(PlayerInfoT& playerInfo)
 	std::cout << "아이템 번호를 선택하셨습니다." << std::endl;
 	std::cout << "현재 선택한 아이템의 가격은 : " << buyingItemInfo.price << "원 입니다." << std::endl;
 
-	if (buyCount > 0)
+	if (buyingItemInfo.stackable)
 	{
 		std::cout << "구매할 아이템의 단일 금액 : " << buyingItemInfo.price << "원 입니다." << std::endl;
 		std::cout << "현재 선택한 아이템의 개수는 : " << buyCount << "개 입니다." << std::endl;
@@ -105,14 +106,14 @@ void EnterItemBuyingState(PlayerInfoT& playerInfo)
 	case 1:
 		// 구매
 		//BuyItemToShop(playerInfo, realIndex, buyCount);
-		switch (playerInfo.TryBuyItemToShop(buyingItemInfo.id, buyCount))
+		switch (playerInfo.BuyItemToShop(buyingItemInfo, buyCount))
 		{
-		case AddItemResult::Stacked:
-		case AddItemResult::NewSlot:
+		case InventoryAddItemState::Stacked:
+		case InventoryAddItemState::EmptySlot:
 			std::cout << buyingItemInfo.name << " 아이템을 " << buyCount << "개" << "구매하였습니다" << std::endl;
 			std::cout << "현재 인벤토리에 있는 해당 아이템 개수 " << playerInfo.GetInventoryItemCount(buyingItemInfo.id) << "개" << std::endl;
 			break;
-		case AddItemResult::Full:
+		case InventoryAddItemState::Full:
 			std::cout << "인벤토리가 가득 차 아이템을 구매할 수 없습니다 !" << std::endl;
 			std::cout << "상점으로 되돌아갑니다." << std::endl;
 			break;
@@ -126,7 +127,7 @@ void EnterItemBuyingState(PlayerInfoT& playerInfo)
 
 
 // TODO
-void EnterItemSellingState(PlayerInfo* playerInfo)
+void EnterItemSellingState(PlayerInfoT& playerInfo)
 {
 	std::cout << "---------------------------------" << std::endl;
 	std::cout << "아이템을 판매하여 상점 주인에게 돈을 받을 수 있습니다." << std::endl << std::endl;
@@ -134,27 +135,39 @@ void EnterItemSellingState(PlayerInfo* playerInfo)
 	std::cout << "---------------------------------" << std::endl;
 	std::cout << ">";
 
-	int itemMap[100] = {};
-	if (Boolean_TryShowInventoryItem(playerInfo, itemMap) == false)
-		return;
+	// 인벤토리 보여주기
+	ShowInventory(playerInfo);
 
-	int index;
-	std::cin >> index;
+	int itemMap[100] = {};
+	int invCount = BuildInventoryItemMap(playerInfo, itemMap);
+
+	if (invCount == 0)
+	{
+		std::cout << "---------------------------------" << std::endl;
+		std::cout << "현재 인벤토리에 판매 가능한 아이템이 없습니다 ! " << std::endl;
+		std::cout << "나중에 다시 방문해주세요. " << std::endl;
+		std::cout << "---------------------------------" << std::endl;
+		return;
+	}
+
+
+	int slotIndex;
+	std::cin >> slotIndex;
 
 	// 현재 선택한 아이템의 인덱스
-	int realIndex = itemMap[index];
+	int realIndex = itemMap[slotIndex-1];
 
-
-	int sellCount = -1;
-	// 한 개 초과인 경우
-	if (playerInfo->inventory[realIndex / 10][realIndex % 10].count > 1)
+	const ItemInfo& sellingItemInfo = playerInfo.GetInventoryItemInfo(realIndex);
+	int sellCount = 1;
+	// 한 개 초과인 경우(stackable)
+	if (sellingItemInfo.stackable)
 	{
-		while (sellCount <= 0)
+		while (true)
 		{
 			std::cout << "---------------------------------" << std::endl;
-			std::cout << "아이템이 한 개보다 많습니다. 몇 개를 판매하시겠습니까 ? " << std::endl;
-			std::cout << "현재 선택한 아이템의 가격은 : " << playerInfo->inventory[realIndex / 10][realIndex % 10].item.price << "원 입니다" << std::endl;
-			std::cout << "현재 보유한 해당 아이템의 총 개수는 : " << playerInfo->inventory[realIndex / 10][realIndex % 10].count << "개 입니다" << std::endl;
+			std::cout << "보유한 아이템이 한 개보다 많습니다. 몇 개를 판매하시겠습니까 ? " << std::endl;
+			std::cout << "현재 선택한 아이템의 가격은 : " << sellingItemInfo.price << "원 입니다" << std::endl;
+			std::cout << "현재 보유한 해당 아이템의 총 개수는 : " << playerInfo.GetInventoryItemCount(sellingItemInfo.id) << "개 입니다" << std::endl;
 			std::cout << "---------------------------------" << std::endl;
 			std::cout << ">";
 
@@ -162,7 +175,7 @@ void EnterItemSellingState(PlayerInfo* playerInfo)
 			std::cin >> input;
 
 			// 입력한 아이템을 초과한다면
-			if (input > playerInfo->inventory[realIndex / 10][realIndex % 10].count)
+			if (input > playerInfo.GetInventoryItemCount(sellingItemInfo.id))
 			{
 				std::cout << "현재 가진 개수를 초과한 수량을 판매할 수 없습니다. 다시 선택해주세요." << std::endl;
 				continue;
@@ -175,17 +188,18 @@ void EnterItemSellingState(PlayerInfo* playerInfo)
 
 			// 판매할 개수를 입력받는다.
 			sellCount = input;
+			break;
 		}
 	}
 
 	// 아이템 개수
 	std::cout << "---------------------------------" << std::endl;
 	std::cout << "아이템 번호를 선택하셨습니다." << std::endl;
-	std::cout << "현재 선택한 아이템의 가격은 : " << playerInfo->inventory[realIndex / 10][realIndex % 10].item.price << "원 입니다" << std::endl;
-	if (sellCount > 0)
+	std::cout << "현재 선택한 아이템의 가격은 : " << sellingItemInfo.price << "원 입니다" << std::endl;
+	if (sellingItemInfo.stackable)
 	{
-		std::cout << "전체 개수 : " << playerInfo->inventory[realIndex / 10][realIndex % 10].count << "개 중 " << sellCount << "개를 선택하셨습니다." << std::endl;
-		std::cout << "판매할 아이템의 총 금액 : " << (itemTable[realIndex].price * sellCount) << "원" << std::endl;
+		std::cout << "전체 개수 : " << playerInfo.GetInventoryItemCount(sellingItemInfo.id) << "개 중 " << sellCount << "개를 선택하셨습니다." << std::endl;
+		std::cout << "판매할 아이템의 총 금액 : " << (sellingItemInfo.price * sellCount) << "원" << std::endl;
 	}
 
 	std::cout << "아이템을 판매하시겠습니까?(이 선택은 되돌릴 수 없습니다)" << std::endl;
@@ -193,10 +207,10 @@ void EnterItemSellingState(PlayerInfo* playerInfo)
 	std::cout << "---------------------------------" << std::endl;
 	std::cout << ">";
 
-	int input;
-	std::cin >> input;
+	int switchInput;
+	std::cin >> switchInput;
 
-	switch (input)
+	switch (switchInput)
 	{
 	case 1:
 		// 판매
@@ -208,12 +222,24 @@ void EnterItemSellingState(PlayerInfo* playerInfo)
 		return;
 	}
 }
+void ShowInventory(const PlayerInfoT& playerInfo)
+{
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+	{
+		if(playerInfo.IsInventorySlotEmpty(slotIndex) == false)
+			std::cout << "[" << (slotIndex + 1) << "] " << playerInfo.GetInventoryItemInfo(slotIndex).name << "\t";
+		else
+			std::cout << "[" << (slotIndex + 1) << "] " << "빈 슬롯" << "\t";
 
+		if (((slotIndex + 1) % INVENTORY_COL_COUNT) == 0)
+			std::cout << std::endl;
+	}
+}
 // 판매 가능한 아이템이 몇개인지 찾고, 실제 아이템 테이블에서의 인덱스를 ItemMap에 넣어줌
-// TODO : 규칙이라 다른곳으로 옮길 생각 해야함
 int BuildShopItemMap(int itemMap[])
 {
 	int count = 0;
+	// TODO : ItemTable 크기 const값으로
 	for (int i = 0; i < (sizeof(itemTable) / sizeof(itemTable[0])); i++)
 	{
 		// 판매 가능한 아이템인 경우
@@ -225,6 +251,21 @@ int BuildShopItemMap(int itemMap[])
 	}
 	return count;
 }
+
+int BuildInventoryItemMap(const PlayerInfoT& playerInfo, int itemMap[])
+{
+	int count = 0;
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+	{
+		// 빈 슬롯이 아닌 경우에만 채우기
+		if (playerInfo.IsInventorySlotEmpty(slotIndex) == false)
+		{
+			itemMap[count++] =slotIndex;
+		}
+	}
+	return count;
+}
+
 // Shop Helper
 void BuyItemToShop(PlayerInfo* playerInfo, int realIndex, int buyCount)
 {
