@@ -60,7 +60,7 @@ void EnterField(PlayerInfoT& playerInfo)
 		}
 	}
 }
-void EnterMyRoom(PlayerInfo* playerInfo)
+void EnterMyRoom(PlayerInfoT& playerInfo)
 {
 	bool exitMyRoom = false;
 	while (!exitMyRoom)
@@ -72,10 +72,10 @@ void EnterMyRoom(PlayerInfo* playerInfo)
 		std::cout << "(1) 현재 장비 확인 (2) 인벤토리 확인 (3) 내 스탯 확인 (4) 광장 이동" << std::endl;
 		std::cout << ">";
 
-		int input;
-		std::cin >> input;
+		int switchInput;
+		std::cin >> switchInput;
 
-		switch (input)
+		switch (switchInput)
 		{
 		case 1:
 			// 현재 장비를 확인한다.
@@ -105,7 +105,6 @@ void EnterMyRoom(PlayerInfo* playerInfo)
 void EnterShop(PlayerInfoT& playerInfo)
 {
 	bool exitShop = false;
-
 	while (!exitShop)
 	{
 		std::cout << "---------------------------------" << std::endl;

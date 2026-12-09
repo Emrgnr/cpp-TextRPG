@@ -26,7 +26,7 @@ public:
 
 	}
 	CreatureInfoT(const CreatureStat& stat)
-		: _name(), _level(1), _type(stat.type), _baseHp(stat.hp), _hp(stat.hp), _baseAtt(stat.att), _att(stat.att), _baseDef(stat.def), _def(stat.def)
+		: _name(), _level(1), _type(stat.type), _baseHp(stat.hp), _hp(stat.hp), _equipBonusHp(0), _baseAtt(stat.att), _att(stat.att), _equipBonusAtt(0), _baseDef(stat.def), _def(stat.def), _equipBonusDef(0)
 	{
 		strcpy_s(_name, stat.name);
 	}
@@ -37,10 +37,10 @@ public:
 	int GetLevel() const { return _level; }
 	int GetMaxExp() const { return _level * 100; }
 	int GetHp() const { return _hp; }
-	// 현재 레벨만큼의 최대 체력 가져오기
-	int GetMaxHp() const { return _baseHp + (int)(_baseHp * HP_GROWTH_RATE * (_level - 1)); }
-	int GetAtt() const { return _baseAtt + (int)(_baseAtt * ATT_GROWTH_RATE * (_level - 1)); }
-	int GetDef() const { return _baseDef + (int)(_baseDef * DEF_GROWTH_RATE * (_level - 1)); }
+	// 현재 레벨/장비 스탯만큼의 최대 체력 가져오기
+	int GetMaxHp() const { return _baseHp + (int)(_baseHp * HP_GROWTH_RATE * (_level - 1)) + _equipBonusHp; }
+	int GetAtt() const { return _baseAtt + (int)(_baseAtt * ATT_GROWTH_RATE * (_level - 1)) + _equipBonusAtt; }
+	int GetDef() const { return _baseDef + (int)(_baseDef * DEF_GROWTH_RATE * (_level - 1)) + _equipBonusDef; }
 	bool IsDead() const { return _hp <= 0; }
 
 public:
@@ -66,14 +66,27 @@ public:
 		_level += 1;
 		_hp = GetMaxHp();
 	}
+
+
+protected:
+	// 몬스터도 장비를 착용하는 경우가 있을 수 있다.
+	void ApplyEquipBonus(int hp, int att, int def, int sign)
+	{
+		_equipBonusHp += sign * hp;
+		_equipBonusAtt += sign * att;
+		_equipBonusDef += sign * def;
+	}
 private:
 	char _name[16];
 	int _baseHp;
 	int _hp;
+	int _equipBonusHp;
 	int _baseAtt;
 	int _att;
+	int _equipBonusAtt;
 	int _baseDef;
 	int _def;
+	int _equipBonusDef;
 	int _level;
 	int _type;
 

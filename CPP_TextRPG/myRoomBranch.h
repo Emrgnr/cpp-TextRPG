@@ -18,11 +18,25 @@ enum CHECK_INVENTORY_STATE
 };
 
 
+
+// WIP
+// Equipment
+void EnterPlayerCurrentInventoryState(PlayerInfoT& playerInfo);
+void EnterPlayerCurrentEquipmentState(PlayerInfoT& playerInfo);
+void ShowCurrentEquipmentList(PlayerInfoT& PlayerInfo);
+
+void EnterUnEquipState(PlayerInfoT& playerInfo);
+void EnterEquipState(PlayerInfoT& playerInfo);
+void EnterShowEquipState(PlayerInfoT& playerInfo);
+void EnterDeleteInventoryItemState(PlayerInfoT& playerInfo, int realIndex);
+
+void EnterMoveInventoryItemState(PlayerInfoT& playerInfo, int realIndex, int itemIndex);
+
 // MyRoom Branch
 
 // Inventory - Stat
-void TryMoveInventoryItem(PlayerInfo* playerInfo, int realIndex, int itemIndex);
-void TryDeleteInventoryItem(PlayerInfo* playerInfo, int realIndex);
+
+
 void TryChangeInventoryItemPosition(PlayerInfo* playerInfo, int oldIndex, int newIndex, int itemCount);
 
 void ShowInventoryItemInfo(PlayerInfo* playerInfo, int itemIndex);
@@ -30,20 +44,12 @@ void DeleteInventoryItem(PlayerInfo* playerInfo, int inventoryIndex, int deleteI
 
 void ChangeItemPosition(ItemInfo* oldItem, ItemInfo* newItem);
 
-// Equipment
-void EnterPlayerCurrentInventoryState(PlayerInfo* playerInfo);
-void EnterPlayerCurrentEquipmentState(PlayerInfo* playerInfo);
 
-
-void TryUnEquipArmor(PlayerInfo* playerInfo);
-void TryEquipArmor(PlayerInfo* playerInfo);
-void TryShowCurrentEquipmentInfo(PlayerInfo* playerInfo);
 
 void EquipArmor(PlayerInfo* playerInfo, int itemIndex);
 void UnEquipArmor(PlayerInfo* playerInfo, int equipmentIndex);
 void TryChangeEquipment(PlayerInfo* playerInfo, ItemInfo* oldItem, ItemInfo* newItem);
 void ChangeEquipment(PlayerInfo* playerInfo, ItemInfo* oldItem, ItemInfo* newItem);
-void ShowCurrentEquipmentInfo(ItemInfo equipment);
 
 
 

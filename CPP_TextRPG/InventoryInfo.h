@@ -14,6 +14,8 @@ struct InventorySlot
 {
 	ItemInfo item;
 	int count = 0;
+
+	bool HasMutipleItems() const { return item.stackable && count > 1; }
 };
 
 // 인벤토리 공용 함수

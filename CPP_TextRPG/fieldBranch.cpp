@@ -85,7 +85,7 @@ void TryLootDroppedItem(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo)
 	{
 	case InventoryAddItemState::Stacked:
 		std::cout << info.name << " 아이템을 추가 흭득했다 !" << std::endl;
-		std::cout << "현재 해당 아이템 개수 : " << playerInfo.GetInventoryItemCount(info.id) << "개" << std::endl;
+		std::cout << "현재 인벤토리 내부 해당 아이템 총 개수 : " << playerInfo.GetInventoryItemCount(info.id) << "개" << std::endl;
 		break;
 	case InventoryAddItemState::EmptySlot:
 		std::cout << "---------------------------------" << std::endl;
