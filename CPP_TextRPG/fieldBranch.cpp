@@ -1,15 +1,17 @@
 #include "fieldBranch.h"
+
 #include "ItemInfo.h"
+#include "PlayerInfo.h"
 
 #include <iostream>
 
 // Field Branch
-MonsterInfoT CreateMonster()
+MonsterInfo CreateMonster()
 {
 	int monsterType = rand() % MONSTER_COUNT;
-	return MonsterInfoT(monsterStatTableT[monsterType]);
+	return MonsterInfo(monsterStatTableT[monsterType]);
 }
-void FightMonster(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo)
+void FightMonster(PlayerInfo& playerInfo, MonsterInfo& monsterInfo)
 {
 	while (true)
 	{
@@ -43,6 +45,7 @@ void FightMonster(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo)
 			}			
 			// 드롭 아이템 확인
 			TryLootDroppedItem(playerInfo, monsterInfo);
+			break;
 		}
 		int monsterDamage = (monsterInfo.GetAtt() - playerInfo.GetDef());
 		playerInfo.TakeDamage(monsterDamage);
@@ -55,36 +58,25 @@ void FightMonster(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo)
 		}
 	}
 }
-// Field Helper
-void CalculateLevelUpStat(PlayerInfo* playerInfo)
-{
-	short playerType = playerInfo->type - 1;
-
-	// 플레이어 레벨업(레벨업을 한 이후의 
-	playerInfo->level += 1;
-
-	// 체력을 최대치로 채우며 최대 체력도 증가
-	playerInfo->hp = GetPlayerMaxHP(playerInfo);
-	playerInfo->att += (int)(playerStatTable[playerType].att * 0.2f);
-	playerInfo->def += (int)(playerStatTable[playerType].def * 0.2f);
-}
 
 // 규칙과 출력이 섞여있는 경우에는 어떻게 분할하는가 ?
 // 함수가 하는 일을 결과로 돌려준다.
-
-void TryLootDroppedItem(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo)
+void TryLootDroppedItem(PlayerInfo& playerInfo, MonsterInfo& monsterInfo)
 {
-	// 몬스터 드롭 테이블에서 아이템 한개의 id를 뽑아온다.
-	const int droppedItemId = monsterInfo.TGetMonsterDropItemId();
+	// 몬스터 드롭 테이블에서 아이템 "한 개"의 id를 뽑아온다.
+	const ITEM_NUMBER droppedItemId = monsterInfo.GetMonsterDropItemId();
 	// 몬스터가 아무것도 드롭하지 않음.
-	if (droppedItemId == -1) return;
+	if (droppedItemId == ITEM_NUMBER::NONE) 
+		return;
 
-	const ItemInfo& info = GetItemInfo(droppedItemId);
+	// 참조로 받을 이유가 없다. 반환값이 값방식이고 비용은 동일. 참조로 쓰면 오히려 값이 아니라 주소로 받는다고 오해할 수 있음
+	const ItemInfo info = GetItemInfo(droppedItemId);
+	const std::string saved_itemName = info.name;
 
-	switch (playerInfo.ReturnStateAddItem(info))
+	switch (playerInfo.TryAddItem(info, 1))
 	{
 	case InventoryAddItemState::Stacked:
-		std::cout << info.name << " 아이템을 추가 흭득했다 !" << std::endl;
+		std::cout << saved_itemName << " 아이템을 흭득했다 !" << std::endl;
 		std::cout << "현재 인벤토리 내부 해당 아이템 총 개수 : " << playerInfo.GetInventoryItemCount(info.id) << "개" << std::endl;
 		break;
 	case InventoryAddItemState::EmptySlot:

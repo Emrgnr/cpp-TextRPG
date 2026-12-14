@@ -142,6 +142,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="CPP_TextRPG.cpp" />
+    <ClCompile Include="CreatureInfo.cpp" />
     <ClCompile Include="fieldBranch.cpp" />
     <ClCompile Include="InventoryInfo.cpp" />
     <ClCompile Include="ItemInfo.cpp" />
@@ -152,6 +153,7 @@
     <ClCompile Include="myRoomBranch.cpp" />
     <ClCompile Include="PlayerInfo.cpp" />
     <ClCompile Include="PlayerStat.cpp" />
+    <ClCompile Include="PlayerView.cpp" />
     <ClCompile Include="shopBranch.cpp" />
     <ClCompile Include="townBranch.cpp" />
   </ItemGroup>
@@ -169,6 +171,7 @@
     <ClInclude Include="myRoomBranch.h" />
     <ClInclude Include="PlayerInfo.h" />
     <ClInclude Include="PlayerStat.h" />
+    <ClInclude Include="PlayerView.h" />
     <ClInclude Include="shopBranch.h" />
     <ClInclude Include="townBranch.h" />
     <ClInclude Include="Type.h" />

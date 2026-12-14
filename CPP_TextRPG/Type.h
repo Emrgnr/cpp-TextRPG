@@ -1,16 +1,32 @@
 #pragma once
 
-enum ITEM_TYPE
+enum class ITEM_TYPE
 {
-	ITEM = 0,
-	WEAPON = 1,
+	None = -1,
+	Item = 0,
+	Equipment = 1
 };
 
-enum ARMOR_TYPE
+enum class EQUIP_SLOT
 {
-	HELMET = 2,
-	CHEST,
-	GAUNTLETS,
-	LEGGINGS,
-	BOOTS
+	None = -1,
+	Weapon = 0,
+	Helmet,
+	Chest,
+	Gauntlet,
+	Leggings,
+	Boots = 5
+};
+
+enum class PlayerType
+{
+	KNIGHT = 1,
+	ARCHOR,
+	MAGE
+};
+enum class MonsterType
+{
+	SKELETON = 1,
+	SLIME,
+	ORC
 };

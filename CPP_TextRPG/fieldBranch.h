@@ -1,18 +1,18 @@
 #pragma once
-#include "PlayerInfo.h"
 #include "MonsterInfo.h"
 
-enum FIELD_STATE
+class PlayerInfo;
+
+enum class FIELD_ACTION
 {
-	FIELD_FIGHT = 1,
-	FIELD_SEARCH,
-	FIELD_TOWN,
+	Fight = 1,
+	Search,
+	BackTown,
 };
 
 // Field Branch
-MonsterInfoT CreateMonster();
-void FightMonster(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo);
+MonsterInfo CreateMonster();
+void FightMonster(PlayerInfo& playerInfo, MonsterInfo& monsterInfo);
 
 // Field Helper
-void CalculateLevelUpStat(PlayerInfo* playerInfo);
-void TryLootDroppedItem(PlayerInfoT& playerInfo, MonsterInfoT& monsterInfo);
+void TryLootDroppedItem(PlayerInfo& playerInfo, MonsterInfo& monsterInfo);

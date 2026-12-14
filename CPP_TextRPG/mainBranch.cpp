@@ -1,9 +1,11 @@
 #include "mainBranch.h"
 #include "townBranch.h"
+#include "PlayerInfo.h"
+#include "PlayerStat.h"
 #include <iostream>
 
 // Main Branch
-void ChooseCharacter(PlayerInfoT* playerInfo)
+void ChooseCharacter(PlayerInfo* playerInfo)
 {
 	while (playerInfo->IsMade() == false)
 	{
@@ -31,7 +33,7 @@ void ChooseCharacter(PlayerInfoT* playerInfo)
 	std::cout << "로비로 자동 이동됩니다. " << std::endl;
 	std::cout << "---------------------------------" << std::endl;
 }
-void GenerateCharacter(PlayerInfoT* playerInfo, int playerType)
+void GenerateCharacter(PlayerInfo* playerInfo, int playerType)
 {
 	int switchInput;
 	// 참조로 받아서 복사 비용 없애기
@@ -55,7 +57,7 @@ void GenerateCharacter(PlayerInfoT* playerInfo, int playerType)
 		{
 		case 1:
 			// 동적 할당 단계라면 playerInfo가 nullptr에서 실제 값으로 채워지는 역사적인 순간
-			*playerInfo = PlayerInfoT(choicedPlayerStat);
+			*playerInfo = PlayerInfo(choicedPlayerStat);
 			break;
 		case 2:
 			std::cout << "처음 상태로 되돌아갑니다." << std::endl << std::endl;
@@ -66,7 +68,7 @@ void GenerateCharacter(PlayerInfoT* playerInfo, int playerType)
 		}
 	}
 }
-void EnterTown(PlayerInfoT& playerInfo)
+void EnterTown(PlayerInfo& playerInfo)
 {
 	bool exitLobby = false;
 	while (!exitLobby)
@@ -81,27 +83,27 @@ void EnterTown(PlayerInfoT& playerInfo)
 		std::cout << "광장에 오신걸 환영합니다 !" << std::endl << std::endl;
 		std::cout << "원하시는 행동을 선택해주세요." << std::endl;
 		std::cout << "---------------------------------" << std::endl;
-		std::cout << "(1) 필드 입장 (2) 개인룹 이동 (3) 상점 이동 (4) 로비로 이동" << std::endl;
+		std::cout << "(1) 필드 입장 (2) 개인룸 이동 (3) 상점 이동 (4) 로비로 이동" << std::endl;
 		std::cout << ">";
 
 		int switchInput;
 		std::cin >> switchInput;
 
-		switch (switchInput)
+		switch (static_cast<TOWN_STATE>(switchInput))
 		{
-		case TOWN_STATE::TOWN_FIELD:
+		case TOWN_STATE::EnterField:
 			std::cout << "필드로 이동합니다." << std::endl;
 			EnterField(playerInfo);
 			break;
-		case TOWN_STATE::TOWN_MYROOM:
+		case TOWN_STATE::EnterMyRoom:
 			std::cout << "개인룸으로 이동합니다." << std::endl;
 			EnterMyRoom(playerInfo);
 			break;
-		case TOWN_STATE::TOWN_SHOP:
+		case TOWN_STATE::EnterShop:
 			std::cout << "상점으로 이동합니다." << std::endl;
 			EnterShop(playerInfo);
 			break;
-		case TOWN_STATE::TOWN_LOBBY:
+		case TOWN_STATE::EnterLobby:
 			std::cout << "로비로 이동합니다." << std::endl;
 			exitLobby = true;
 			break;

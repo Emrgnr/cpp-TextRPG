@@ -1,38 +1,19 @@
 #pragma once
-#include "CreatureStat.h"
 
-// 장신구나 다른 개념들 보류
-struct CreatureInfo
-{
-	bool isDead = false;
-	char name[16] = {};
-	int exp = 0;
-	int level = 1;
-	int type = 0;
-	int hp = 0;
-	int att = 0;
-	int def = 0;
-};
+struct CreatureStat;
 
 constexpr float HP_GROWTH_RATE = 0.3f;
 constexpr float ATT_GROWTH_RATE = 0.2f;
 constexpr float DEF_GROWTH_RATE = 0.2f;
 
-class CreatureInfoT
+class CreatureInfo
 {
 public: 
-	CreatureInfoT() : _name(), _level(1), _type(0), _baseHp(0), _hp(0), _att(0), _def(0)
-	{
-
-	}
-	CreatureInfoT(const CreatureStat& stat)
-		: _name(), _level(1), _type(stat.type), _baseHp(stat.hp), _hp(stat.hp), _equipBonusHp(0), _baseAtt(stat.att), _att(stat.att), _equipBonusAtt(0), _baseDef(stat.def), _def(stat.def), _equipBonusDef(0)
-	{
-		strcpy_s(_name, stat.name);
-	}
+	CreatureInfo();
+	CreatureInfo(const CreatureStat& stat);
 
 public:
-	// 함수 뒤에 const -> 내부에서 멤버 변수 변환 없음
+	// 함수 뒤에 const -> 내부에서 멤버 변수 변환 없음(멤버를 건들지 않는다)
 	const char* GetName() const { return _name; }
 	int GetLevel() const { return _level; }
 	int GetMaxExp() const { return _level * 100; }
@@ -44,38 +25,16 @@ public:
 	bool IsDead() const { return _hp <= 0; }
 
 public:
-	void HealHp(int amount)
-	{
-		_hp += amount;
-		int maxHp = GetMaxHp();
-		if (_hp > maxHp)
-			_hp = maxHp;
-	}
-	void TakeDamage(int dmg)
-	{
-		if (dmg <= 0)
-			dmg = 1;
+	void HealHp(int amount);
+	void TakeDamage(int dmg);
+	void LevelUp();
 
-		_hp -= dmg;
-
-		if (_hp < 0)
-			_hp = 0;
-	}
-	void LevelUp()
-	{ 
-		_level += 1;
-		_hp = GetMaxHp();
-	}
 
 
 protected:
 	// 몬스터도 장비를 착용하는 경우가 있을 수 있다.
-	void ApplyEquipBonus(int hp, int att, int def, int sign)
-	{
-		_equipBonusHp += sign * hp;
-		_equipBonusAtt += sign * att;
-		_equipBonusDef += sign * def;
-	}
+	void ApplyEquipBonus(int hp, int att, int def, int sign);
+
 private:
 	char _name[16];
 	int _baseHp;

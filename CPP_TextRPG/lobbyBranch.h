@@ -1,13 +1,12 @@
 #pragma once
-#include "PlayerInfo.h"
 
-enum LOBBY_STATE
+
+enum class LOBBY_STATE
 {
-	LOBBY_CHOOSECHARACTER = 1,
-	LOBBY_TOWN,
-	LOBBY_GAMEEXIT
+	ChooseCharacter = 1,
+	EnterTown,
+	GameExit
 };
-
 
 
 void GameStart();

@@ -1,21 +1,8 @@
 #pragma once
 
-enum PlayerType
-{
-	KNIGHT = 1,
-	ARCHOR,
-	MAGE
-};
-enum MonsterType
-{
-	SKELETON = 1,
-	SLIME,
-	ORC
-};
-
 struct CreatureStat
 {
-	const char* name;
+	char name[16];
 	int type;
 	int hp;
 	int att;

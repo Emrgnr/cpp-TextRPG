@@ -1,12 +1,17 @@
 #pragma once
-#include "PlayerInfo.h"
+
+class PlayerInfo;
+
+enum class SHOP_ACTION
+{
+	Buy = 1,
+	Sell,
+	BackTown,
+};
 
 // Shop Branch
-void EnterItemBuyingState(PlayerInfoT& playerInfo);
-void EnterItemSellingState(PlayerInfoT& playerInfo);
+void EnterItemBuyingState(PlayerInfo& playerInfo);
+void EnterItemSellingState(PlayerInfo& playerInfo);
 
 // Shop Helper
-void BuyItemToShop(PlayerInfo& playerInfo, int realIndex, int buyCount);
-void SellItemToShop(PlayerInfo* playerInfo, int realIndex, int sellCount);
-
 int BuildShopItemMap(int itemMap[]);

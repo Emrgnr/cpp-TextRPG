@@ -1,15 +1,14 @@
 #include "mainBranch.h"
 #include "lobbyBranch.h"
+#include "PlayerInfo.h"
+
 #include <iostream>
 
 static bool exitGame = false;
 
 void GameStart()
 {
-	PlayerInfo player;
-
-	// 생성자 초기화
-	PlayerInfoT playerT;
+	PlayerInfo playerInfo;
 	int input;
 	
 	while (!exitGame)
@@ -25,28 +24,28 @@ void GameStart()
 		// 굳이 당장 고칠 필요는 없어보임
 		std::cin >> input;
 
-		switch (input)
+		switch (static_cast<LOBBY_STATE>(input))
 		{
-		case LOBBY_STATE::LOBBY_CHOOSECHARACTER:
-			if (playerT.IsMade())
+		case LOBBY_STATE::ChooseCharacter:
+			if (playerInfo.IsMade() == true)
 			{
 				std::cout << "이미 생성된 캐릭터가 있습니다 !" << std::endl << std::endl;
 				std::cout << "광장으로 이동해주세요. " << std::endl;
 				break;
 			}
-			ChooseCharacter(&playerT);
+			ChooseCharacter(&playerInfo);
 			break;
 
-		case LOBBY_STATE::LOBBY_TOWN:
-			if (playerT.IsMade())
+		case LOBBY_STATE::EnterTown:
+			if (playerInfo.IsMade() == false)
 			{
 				std::cout << "현재 생성된 캐릭터가 없습니다." << std::endl << std::endl;
 				std::cout << "캐릭터를 먼저 생성해주세요." << std::endl;
 				break;
 			}
-			EnterTown(playerT);
+			EnterTown(playerInfo);
 			break;
-		case LOBBY_STATE::LOBBY_GAMEEXIT:
+		case LOBBY_STATE::GameExit:
 			std::cout << "게임을 종료합니다." << std::endl;
 			exitGame = true;
 			break;

@@ -4,10 +4,13 @@
 #include "myRoomBranch.h"
 #include "shopBranch.h"
 
+#include "PlayerInfo.h"
+#include "PlayerView.h"
+
 #include <iostream>
 
 // Town Branch
-void EnterField(PlayerInfoT& playerInfo)
+void EnterField(PlayerInfo& playerInfo)
 {
 	bool exitField = false;
 
@@ -18,16 +21,9 @@ void EnterField(PlayerInfoT& playerInfo)
 		std::cout << "필드에서는 몬스터를 처치할 수 있습니다." << std::endl;
 		std::cout << "---------------------------------" << std::endl;
 
-		std::cout << "[PLAYER]" << std::endl;
-		std::cout << "Name  : " << playerInfo.GetName() << std::endl;
-		std::cout << "Level : " << playerInfo.GetLevel() << std::endl;
-		std::cout << "Exp   : " << playerInfo.GetExp() << std::endl;
-		std::cout << "HP    : " << playerInfo.GetHp() << std::endl;
-		std::cout << "ATT   : " << playerInfo.GetAtt() << std::endl;
-		std::cout << "DEF   : " << playerInfo.GetDef() << std::endl;
+		PrintStat(playerInfo);
 
-		MonsterInfoT monsterInfo = CreateMonster();
-
+		MonsterInfo monsterInfo = CreateMonster();
 		std::cout << "---------------------------------" << std::endl;
 		std::cout << monsterInfo.GetName() << " 몬스터가 나타났다 ! " << std::endl;
 		std::cout << "Level : " << monsterInfo.GetLevel() << std::endl;
@@ -40,27 +36,27 @@ void EnterField(PlayerInfoT& playerInfo)
 		std::cout << "(1) 전투 하기 (2) 몬스터 재탐색 (3) 광장으로 이동" << std::endl;
 		std::cout << "> ";
 
-		int switchInput;
-		std::cin >> switchInput;
+		int fieldAction;
+		std::cin >> fieldAction;
 
-		switch (switchInput)
+		switch (static_cast<FIELD_ACTION>(fieldAction))
 		{
-		case FIELD_STATE::FIELD_FIGHT:
+		case FIELD_ACTION::Fight:
 			FightMonster(playerInfo, monsterInfo);
 			break;
 
-		case FIELD_STATE::FIELD_SEARCH:
+		case FIELD_ACTION::Search:
 			std::cout << "몬스터를 재탐색 하는중입니다.." << std::endl;
 			continue;
 
-		case FIELD_STATE::FIELD_TOWN:
+		case FIELD_ACTION::BackTown:
 			std::cout << "광장으로 이동합니다 !" << std::endl;
 			exitField = true;
 			break;
 		}
 	}
 }
-void EnterMyRoom(PlayerInfoT& playerInfo)
+void EnterMyRoom(PlayerInfo& playerInfo)
 {
 	bool exitMyRoom = false;
 	while (!exitMyRoom)
@@ -72,24 +68,24 @@ void EnterMyRoom(PlayerInfoT& playerInfo)
 		std::cout << "(1) 현재 장비 확인 (2) 인벤토리 확인 (3) 내 스탯 확인 (4) 광장 이동" << std::endl;
 		std::cout << ">";
 
-		int switchInput;
-		std::cin >> switchInput;
+		int myRoomAction;
+		std::cin >> myRoomAction;
 
-		switch (switchInput)
+		switch (static_cast<MYROOM_ACTION>(myRoomAction))
 		{
-		case 1:
+		case MYROOM_ACTION::CheckEquipment:
 			// 현재 장비를 확인한다.
 			EnterPlayerCurrentEquipmentState(playerInfo);
 			break;
-		case 2:
+		case MYROOM_ACTION::CheckInventory:
 			// 현재 인벤토리 확인한다.
 			EnterPlayerCurrentInventoryState(playerInfo);
 			break;
-		case 3:
+		case MYROOM_ACTION::CheckPlayerStat:
 			// 현재 플레이어의 스탯을 확인한다.
-			ShowPlayerStat(playerInfo);
+			PrintStat(playerInfo);
 			break;
-		case 4:
+		case MYROOM_ACTION::BackTown:
 			// 광장으로 이동한다.
 			std::cout << "광장으로 이동합니다" << std::endl;
 			exitMyRoom = true;
@@ -100,9 +96,9 @@ void EnterMyRoom(PlayerInfoT& playerInfo)
 		}
 
 	}
-
 }
-void EnterShop(PlayerInfoT& playerInfo)
+
+void EnterShop(PlayerInfo& playerInfo)
 {
 	bool exitShop = false;
 	while (!exitShop)
@@ -116,25 +112,24 @@ void EnterShop(PlayerInfoT& playerInfo)
 		std::cout << "(1) 구매하기 (2) 판매하기 (3) 나가기" << std::endl;
 		std::cout << ">";
 
-		int switchInput;
-		std::cin >> switchInput;
+		int shopAction;
+		std::cin >> shopAction;
 
-		switch (switchInput)
+		switch (static_cast<SHOP_ACTION>(shopAction))
 		{
-		case 1:
+		case SHOP_ACTION::Buy:
 			// 구매하기
 			EnterItemBuyingState(playerInfo);
 			break;
-		case 2:
+		case SHOP_ACTION::Sell:
 			// 판매하기
 			EnterItemSellingState(playerInfo);
 			break;
-		case 3:
+		case SHOP_ACTION::BackTown:
 			std::cout << "광장으로 돌아갑니다." << std::endl;
 			exitShop = true;
 			break;
 		}
 	}
-
 }
 
