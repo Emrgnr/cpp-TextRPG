@@ -11,9 +11,9 @@ InventoryAddItemState PlayerInfo::TryAddItem(const ItemInfo& item, int count)
 	if (result.state != InventoryAddItemState::Full &&
 		result.state != InventoryAddItemState::Error)
 	{
-		_inventory[slotIndex / 10][slotIndex % 10].item = item;
+		SlotAt(slotIndex).item = item;
 		// count값의 초기값이 반드시 0이라는 보장이 있어야한다.
-		_inventory[slotIndex / 10][slotIndex % 10].count += count;
+		SlotAt(slotIndex).count += count;
 	}
 	return result.state;
 }
@@ -28,8 +28,8 @@ InventoryMoveItemState PlayerInfo::TryMoveItem(int fromIndex, int toIndex, int c
 		(toIndex < 0 || toIndex >= slotMax))
 		return InventoryMoveItemState::OutOfRange;
 
-	InventorySlot& from = _inventory[fromIndex / 10][fromIndex % 10];
-	InventorySlot& to = _inventory[toIndex / 10][toIndex % 10];
+	InventorySlot& from = SlotAt(fromIndex);
+	InventorySlot& to = SlotAt(toIndex);
 
 	if (count < 1 || count > from.count)
 		return InventoryMoveItemState::NotEnough;
@@ -80,7 +80,7 @@ InventoryRemoveItemState PlayerInfo::TryRemoveItem(const ItemInfo& item, int cou
 
 	for (int i = 0; i < result.entryCount; i++)
 	{
-		InventorySlot& slot = _inventory[result.entries[i].slotIndex / 10][result.entries[i].slotIndex % 10];
+		InventorySlot& slot = SlotAt(result.entries[i].slotIndex);
 		slot.count -= result.entries[i].count;
 
 		if (slot.count == 0)
@@ -118,7 +118,7 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 		return EquipItemState::NotFound;
 
 	// 장착시킬 장비의 타입이 들어갈 장비칸의 인덱스
-	int equipmentIndex = static_cast<int>(_inventory[inventoryIndex / 10][inventoryIndex % 10].item.equipSlot);
+	int equipmentIndex = static_cast<int>(SlotAt(inventoryIndex).item.equipSlot);
 
 	// 장비칸에 빈 슬롯인지 검증 후 빈슬롯이라면 그냥 장착, 인벤토리 아이템 삭제
 	// 빈 슬롯이 아니라면(이미 장비가 있다면) 장비 교체
@@ -139,10 +139,10 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 	{
 		// 스탯 수정
 		RemoveEquipBonus(_equipmentList[equipmentIndex]);
-		AddEquipBonus(_inventory[inventoryIndex / 10][inventoryIndex % 10].item);
+		AddEquipBonus(SlotAt(inventoryIndex).item);
 
 		// 아이템 자체 위치 변경
-		ChangeItemPosition(_equipmentList[equipmentIndex], _inventory[inventoryIndex / 10][inventoryIndex % 10].item);
+		ChangeItemPosition(_equipmentList[equipmentIndex], SlotAt(inventoryIndex).item);
 		return EquipItemState::Swapped;
 	}
 
@@ -177,16 +177,15 @@ InventoryRemoveItemState PlayerInfo::SellItemToShop(const ItemInfo& item, int se
 	return state;
 }
 
+// - Review
+// 인벤토리 정보 접근은 1차원 배열로 통일
 int PlayerInfo::GetInventoryItemCount(ITEM_NUMBER itemId) const
 {
 	int itemCount = 0;
-	for (int i = 0; i < INVENTORY_ROW_COUNT; i++)
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 	{
-		for (int j = 0; j < INVENTORY_COL_COUNT; j++)
-		{
-			if (_inventory[i][j].item.id == itemId)
-				itemCount += _inventory[i][j].count;
-		}
+		if (SlotAt(slotIndex).item.id == itemId)
+			itemCount += SlotAt(slotIndex).count;
 	}
 	return itemCount;
 }
@@ -222,13 +221,13 @@ PlayerInfo::SlotResultForAdd PlayerInfo::FindSlotResultForAdd(const ItemInfo& it
 	{
 		for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 		{
-			if (_inventory[slotIndex / 10][slotIndex % 10].item.id == item.id)
+			if (SlotAt(slotIndex).item.id == item.id)
 				return { slotIndex, InventoryAddItemState::Stacked };
 		}
 	}
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 	{
-		if (_inventory[slotIndex / 10][slotIndex % 10].item.id == static_cast<ITEM_NUMBER>(-1))
+		if (SlotAt(slotIndex).item.id == static_cast<ITEM_NUMBER>(-1))
 		{
 			return { slotIndex, InventoryAddItemState::EmptySlot };
 		}

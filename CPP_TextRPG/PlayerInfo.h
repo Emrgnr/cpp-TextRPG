@@ -44,8 +44,6 @@ enum class UnEquipItemState
 	Error
 };
 
-constexpr int INVENTORY_ROW_COUNT = 10;
-constexpr int INVENTORY_COL_COUNT = 10;
 constexpr int EQUIPMENT_LIST_COUNT = 6;
 
 class PlayerInfo : public CreatureInfo
@@ -82,11 +80,11 @@ public:
 	bool IsAllEquipmentSlotEmpty() const;
 	int BuildInventoryItemMap(int itemMap[]) const;
 
-	const ItemInfo& GetInventoryItemInfo(int index) const { return _inventory[index / 10][index % 10].item; }
+	const ItemInfo& GetInventoryItemInfo(int index) const { return SlotAt(index).item; }
 	const ItemInfo& GetEquipmentItemInfo(int index) const { return _equipmentList[index]; }
-	const InventorySlot& GetInventorySlot(int inventoryIndex) const { return _inventory[inventoryIndex / 10][inventoryIndex % 10]; }
+	const InventorySlot& GetInventorySlot(int inventoryIndex) const { return SlotAt(inventoryIndex); }
 
-	bool IsInventorySlotEmpty(int index) const { return _inventory[index / 10][index % 10].item.id == ITEM_NUMBER::NONE; }
+	bool IsInventorySlotEmpty(int index) const { return SlotAt(index).item.id == ITEM_NUMBER::NONE; }
 	bool IsEquipment(int index) const { return GetInventoryItemInfo(index).type == ITEM_TYPE::Equipment; }
 	bool IsEquipmentSlotEmpty(int index) const { return _equipmentList[index].id == ITEM_NUMBER::NONE; }
 
@@ -100,6 +98,7 @@ public:
 	UnEquipItemState TryUnEquip(int equipmentIndex);
 	EquipItemState TryEquip(int inventoryIndex);
 
+	
 private:
 	struct SlotResultForAdd
 	{
@@ -128,7 +127,7 @@ private:
 
 	void CleanInventoryItem(int slotIndex)
 	{
-		_inventory[slotIndex / 10][slotIndex % 10] = InventorySlot();
+		SlotAt(slotIndex) = InventorySlot();
 	}
 	void CleanEquipmentSlot(int slotIndex)
 	{
@@ -148,8 +147,8 @@ private:
 		if (fromIndex == toIndex)
 			return false;
 
-		InventorySlot& from = _inventory[fromIndex / 10][fromIndex % 10];
-		InventorySlot& to = _inventory[toIndex / 10][toIndex % 10];
+		InventorySlot& from = SlotAt(fromIndex);
+		InventorySlot& to = SlotAt(toIndex);
 
 		InventorySlot temp = from;
 		from = to;
@@ -157,11 +156,24 @@ private:
 		return true;
 	}
 
+
+private:
+	// - Review
+	// 호출하는곳 내부가 const라면 읽기 전용으로 호출하도록
+	// InventoryInfo쪽으로 옮긴 뒤 사라질 함수들
+	InventorySlot& SlotAt(int index) { return _inventory.At(index); }
+	const InventorySlot& SlotAt(int index) const { return _inventory.At(index); }
+
 private:
 	bool			_isMade;
 	int				_money;
 	int				_exp;
 	ItemInfo		_equipmentList[EQUIPMENT_LIST_COUNT]; // 무기, 투구, 손, 갑옷, 다리, 신발(0~5)
-	InventorySlot	_inventory[INVENTORY_ROW_COUNT][INVENTORY_COL_COUNT];
+	//InventorySlot	_inventory[INVENTORY_ROW_COUNT][INVENTORY_COL_COUNT];
+	
+
+	// - Review
+	// InventoryInfo를 멤버로 가지게한 뒤 플레이어쪽에서 해당 멤버로 인벤토리에 접근하도록 만들 계획
+	InventoryInfo	_inventory;
 
 };
