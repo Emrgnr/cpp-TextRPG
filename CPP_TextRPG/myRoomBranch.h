@@ -1,7 +1,7 @@
 #pragma once
 
 class PlayerInfo;
-class InventorySlot;
+struct InventorySlot;
 
 
 enum class CHECK_INVENTORY_STATE

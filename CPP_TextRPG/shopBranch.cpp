@@ -36,6 +36,10 @@ void EnterItemBuyingState(PlayerInfo& playerInfo)
 	int choiceIndex;
 	std::cin >> choiceIndex;
 
+	// Review
+	// Shop의 경우 인벤토리가 아니라 실제 itemTable에 접근중이다.
+	// nullptr 검사는 이걸로 대체하고 아래부터는 참조로 받기로 했다.
+	// 이런 방법이 맞는걸까 ?
 	if (choiceIndex < 1 || choiceIndex > shopCount)
 	{
 		std::cout << "잘못된 번호입니다 ! " << std::endl;
@@ -147,36 +151,31 @@ void EnterItemSellingState(PlayerInfo& playerInfo)
 	std::cout << ">";
 
 	int slotIndex;
-	while (true)
-	{
-		std::cin >> slotIndex;
-
-		// 사용자가 1부터 count(실제 화면에 뜬 마지막 번호) 사이를 골랐는지 검증
-		if (slotIndex < 1 || slotIndex > INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT)
-		{
-			std::cout << "잘못된 번호입니다. 다시 입력해주세요" << std::endl;
-			continue;
-		}
-		break;
-	}
-	
+	std::cin >> slotIndex;
 	// 현재 선택한 아이템의 인덱스
 	int inventoryIndex = slotIndex - 1;
 
-	const InventorySlot& sellingItemSlot = playerInfo.GetInventorySlot(inventoryIndex);
-	const std::string saved_itemName = sellingItemSlot.item.name;   // 복사
-	const ITEM_NUMBER saved_itemId = sellingItemSlot.item.id;
+	const InventorySlot* slot = playerInfo.Inventory().GetSlot(inventoryIndex);
+
+	// 사용자가 1부터 count(실제 화면에 뜬 마지막 번호) 사이를 골랐는지 검증
+	if (slot == nullptr)
+	{
+		std::cout << "잘못된 번호입니다. 다시 입력해주세요" << std::endl;
+		return;
+	}
+	const std::string saved_itemName = (*slot).item.name;   // 복사
+	const ITEM_NUMBER saved_itemId = (*slot).item.id;
 
 	int sellCount = 1;
 	// 한 개 초과인 경우
-	if (sellingItemSlot.HasMutipleItems())
+	if (slot->HasMutipleItems())
 	{
 		while (true)
 		{
 			std::cout << "---------------------------------" << std::endl;
 			std::cout << "현재 존재하는 아이템이 한 개보다 많습니다. 몇 개를 판매하시겠습니까 ? " << std::endl;
-			std::cout << "현재 선택한 아이템의 가격은 : " << sellingItemSlot.item.price << "원 입니다" << std::endl;
-			std::cout << "현재 존재하는 해당 아이템의 총 개수는 : " << playerInfo.Inventory().GetItemCount(sellingItemSlot.item.id) << "개 입니다" << std::endl;
+			std::cout << "현재 선택한 아이템의 가격은 : " << slot->item.price << "원 입니다" << std::endl;
+			std::cout << "현재 존재하는 해당 아이템의 총 개수는 : " << playerInfo.Inventory().GetItemCount(slot->item.id) << "개 입니다" << std::endl;
 			std::cout << "---------------------------------" << std::endl;
 			std::cout << ">";
 
@@ -184,7 +183,7 @@ void EnterItemSellingState(PlayerInfo& playerInfo)
 			std::cin >> input;
 
 			// 입력한 아이템을 초과한다면
-			if (input > playerInfo.Inventory().GetItemCount(sellingItemSlot.item.id))
+			if (input > playerInfo.Inventory().GetItemCount(slot->item.id))
 			{
 				std::cout << "현재 가진 전체 개수를 초과한 수량을 판매할 수 없습니다. 다시 선택해주세요." << std::endl;
 				continue;
@@ -204,11 +203,11 @@ void EnterItemSellingState(PlayerInfo& playerInfo)
 	// 아이템 개수
 	std::cout << "---------------------------------" << std::endl;
 	std::cout << "아이템 번호를 선택하셨습니다." << std::endl;
-	std::cout << "현재 선택한 아이템의 가격은 : " << sellingItemSlot.item.price << "원 입니다" << std::endl;
-	if (sellingItemSlot.item.stackable)
+	std::cout << "현재 선택한 아이템의 가격은 : " << slot->item.price << "원 입니다" << std::endl;
+	if (slot->item.stackable)
 	{
-		std::cout << "현재 존재하는 해당 아이템의 총 개수 : " << playerInfo.Inventory().GetItemCount(sellingItemSlot.item.id) << "개 중 " << sellCount << "개를 선택하셨습니다." << std::endl;
-		std::cout << "판매할 아이템의 총 금액 : " << (sellingItemSlot.item.price * sellCount) << "원" << std::endl;
+		std::cout << "현재 존재하는 해당 아이템의 총 개수 : " << playerInfo.Inventory().GetItemCount(slot->item.id) << "개 중 " << sellCount << "개를 선택하셨습니다." << std::endl;
+		std::cout << "판매할 아이템의 총 금액 : " << (slot->item.price * sellCount) << "원" << std::endl;
 	}
 
 	std::cout << "아이템을 판매하시겠습니까?(이 선택은 되돌릴 수 없습니다)" << std::endl;
@@ -223,7 +222,7 @@ void EnterItemSellingState(PlayerInfo& playerInfo)
 	{
 	case 1:
 		// 판매
-		switch (playerInfo.SellItemToShop(sellingItemSlot.item, sellCount))
+		switch (playerInfo.SellItemToShop(slot->item, sellCount))
 		{
 		// 분할된 슬롯 아이템 포함 삭제
 		case InventoryRemoveItemState::Removed:

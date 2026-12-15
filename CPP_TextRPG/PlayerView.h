@@ -1,7 +1,7 @@
 #pragma once
 
 class PlayerInfo;
-class InventorySlot;
+struct InventorySlot;
 
 void PrintInventory(const PlayerInfo& playerInfo);
 void PrintFilteringSlots(const PlayerInfo& playerInfo, const int filterMap[], int count);
