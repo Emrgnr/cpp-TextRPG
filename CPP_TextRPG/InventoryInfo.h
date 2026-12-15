@@ -1,7 +1,13 @@
 #pragma once
 #include "ItemInfo.h"
 
-class PlayerInfo;
+enum class InventoryAddItemState
+{
+	Stacked,
+	EmptySlot,
+	Full,
+	Error
+};
 
 // - Review
 // GetMaxSlotCount로 접근하도록 만들 예정
@@ -24,9 +30,21 @@ class InventoryInfo
 {
 public:
 	// 아이템 추가, 삭제, 이동 등 인벤토리 검증 등
-	
+	// - Review
+	// 아이템 추가 부분 이동
+
+	InventoryAddItemState TryAddItem(const ItemInfo& item, int count = 1);
 
 	// 임시 public
+
+private:
+	struct SlotResultForAdd
+	{
+		int slotIndex;
+		InventoryAddItemState state;
+	};
+	SlotResultForAdd FindSlotResultForAdd(const ItemInfo& item, int addCount) const;
+
 public:
 	InventorySlot& At(int index) { return _slots[index]; }
 	const InventorySlot& At(int index) const { return _slots[index]; }

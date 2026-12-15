@@ -73,7 +73,9 @@ void TryLootDroppedItem(PlayerInfo& playerInfo, MonsterInfo& monsterInfo)
 	const ItemInfo info = GetItemInfo(droppedItemId);
 	const std::string saved_itemName = info.name;
 
-	switch (playerInfo.TryAddItem(info, 1))
+	// Review
+	// 플레이어에서 인벤토리 반환 -> 인벤토리내 TryAddItem 함수 호출(인벤토리를 거치게 바뀜)
+	switch (playerInfo.Inventory().TryAddItem(info, 1))
 	{
 	case InventoryAddItemState::Stacked:
 		std::cout << saved_itemName << " 아이템을 흭득했다 !" << std::endl;

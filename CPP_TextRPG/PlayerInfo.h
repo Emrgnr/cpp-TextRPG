@@ -4,13 +4,6 @@
 
 
 // 반환 할 "결과"의 역할을 한다.
-enum class InventoryAddItemState
-{
-	Stacked,
-	EmptySlot,
-	Full,
-	Error
-};
 enum class InventoryRemoveItemState
 {
 	Removed,
@@ -92,7 +85,6 @@ public:
 	InventoryAddItemState BuyItemToShop(const ItemInfo& item, int buyCount);
 	InventoryRemoveItemState SellItemToShop(const ItemInfo& item, int sellCount);
 
-	InventoryAddItemState TryAddItem(const ItemInfo& item, int count = 1);
 	InventoryMoveItemState TryMoveItem(int fromIndex, int toIndex, int count);
 	InventoryRemoveItemState TryRemoveItem(const ItemInfo& item, int count = 1);
 	UnEquipItemState TryUnEquip(int equipmentIndex);
@@ -100,12 +92,6 @@ public:
 
 	
 private:
-	struct SlotResultForAdd
-	{
-		int slotIndex;
-		InventoryAddItemState state;
-	};
-	SlotResultForAdd FindSlotResultForAdd(const ItemInfo& item, int addCount) const;
 
 	struct RemoveEntry
 	{
@@ -156,6 +142,11 @@ private:
 		return true;
 	}
 
+public:
+	// Review
+	// 인벤토리 접근용 함수. 일반 접근 + const 객체쪽에서 호출하는 용도
+	InventoryInfo& Inventory() { return _inventory; }
+	const InventoryInfo& Inventory() const { return _inventory; }
 
 private:
 	// - Review
