@@ -225,13 +225,13 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 			std::cout << "새로운 위치로 이동이 완료되었습니다. " << std::endl;
 			std::cout << "이전 위치 번호: " << moveItemIndex << std::endl;
 			std::cout << "신규 위치 번호: " << newMoveIndex << std::endl;
-			std::cout << "해당 슬롯에 존재하는 아이템 개수: " << playerInfo.GetInventorySlot(newMoveIndex).count << std::endl;
+			std::cout << "해당 슬롯에 존재하는 아이템 개수: " << playerInfo.GetInventorySlot(newMoveIndex-1).count << std::endl;
 			break;
 
 		case InventoryMoveItemState::Swapped:
 			std::cout << "선택한 각 아이템의 위치가 변경되었습니다." << std::endl;
-			std::cout << playerInfo.GetInventoryItemInfo(newMoveIndex).name << " 아이템의 새로운 위치 번호: " << newMoveIndex << std::endl;
-			std::cout << playerInfo.GetInventoryItemInfo(moveItemIndex).name << " 아이템의 새로운 위치 번호: " << moveItemIndex << std::endl;
+			std::cout << playerInfo.GetInventoryItemInfo(newMoveIndex-1).name << " 아이템의 새로운 위치 번호: " << newMoveIndex << std::endl;
+			std::cout << playerInfo.GetInventoryItemInfo(moveItemIndex-1).name << " 아이템의 새로운 위치 번호: " << moveItemIndex << std::endl;
 			break;
 		case InventoryMoveItemState::NotEnough:
 			std::cout << "개수가 충분하지 않습니다. " << std::endl;

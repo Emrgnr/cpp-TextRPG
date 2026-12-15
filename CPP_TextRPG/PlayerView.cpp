@@ -17,8 +17,6 @@ void PrintStat(const PlayerInfo& playerInfo)
 	std::cout << "---------------------------------" << std::endl;
 }
 
-// 플레이어의 인벤토리를 "출력"하는 부분이라 shopBranch에 있는게 맞다.
-// playerInfo안에는 cout을 하지 않는다.
 void PrintInventory(const PlayerInfo& playerInfo)
 {
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
@@ -46,7 +44,7 @@ void PrintFilteringSlots(const PlayerInfo& playerInfo, const int filterMap[], in
 void PrintInventoryItemInfo(PlayerInfo& playerInfo, int itemIndex)
 {
 	const InventorySlot& itemSlot = playerInfo.GetInventorySlot(itemIndex);
-	// 장비가 아니라면(현재는 stackable이 검증 방식)
+
 	if (playerInfo.IsEquipment(itemIndex) == false)
 	{
 		std::cout << "해당 아이템의 상세 정보를 확인합니다" << std::endl << std::endl;
@@ -89,7 +87,6 @@ void PrintCurrentEquipmentList(PlayerInfo& playerInfo)
 		if (playerInfo.IsEquipmentSlotEmpty(slotIndex) == true)
 			std::cout << "[" << slotIndex + 1 << "] " << "빈 슬롯" << std::endl;
 		else
-			// TODO : 어떤 타입인지(무기, 투구, 갑옷 등) 보여주도록 해야함. ItemInfo쪽 수정하면서 같이 수정할 것
 			std::cout << "[" << slotIndex + 1 << "] " << playerInfo.GetEquipmentItemInfo(slotIndex).name << std::endl;
 	}
 	std::cout << "---------------------------------" << std::endl;

@@ -11,6 +11,15 @@
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
+    <Filter Include="source\Player">
+      <UniqueIdentifier>{50230cd7-c713-4d12-947e-ea232024ee97}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\Monster">
+      <UniqueIdentifier>{d875eb5a-b654-4de4-9bd1-5f77ef693a50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="source\Item">
+      <UniqueIdentifier>{d6c3aa1e-ea11-4f4c-901d-6c407b1ba28b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="mainBranch.cpp">
@@ -22,23 +31,11 @@
     <ClCompile Include="townBranch.cpp">
       <Filter>source\branch</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerInfo.cpp">
-      <Filter>source</Filter>
-    </ClCompile>
-    <ClCompile Include="MonsterInfo.cpp">
-      <Filter>source</Filter>
-    </ClCompile>
     <ClCompile Include="myRoomBranch.cpp">
       <Filter>source\branch</Filter>
     </ClCompile>
-    <ClCompile Include="InventoryInfo.cpp">
-      <Filter>source</Filter>
-    </ClCompile>
     <ClCompile Include="shopBranch.cpp">
       <Filter>source\branch</Filter>
-    </ClCompile>
-    <ClCompile Include="ItemInfo.cpp">
-      <Filter>source</Filter>
     </ClCompile>
     <ClCompile Include="lobbyBranch.cpp">
       <Filter>source\branch</Filter>
@@ -46,32 +43,32 @@
     <ClCompile Include="CPP_TextRPG.cpp">
       <Filter>source\main</Filter>
     </ClCompile>
-    <ClCompile Include="MonsterStat.cpp">
-      <Filter>source</Filter>
-    </ClCompile>
-    <ClCompile Include="PlayerStat.cpp">
-      <Filter>source</Filter>
-    </ClCompile>
     <ClCompile Include="CreatureInfo.cpp">
       <Filter>source</Filter>
     </ClCompile>
+    <ClCompile Include="PlayerStat.cpp">
+      <Filter>source\Player</Filter>
+    </ClCompile>
     <ClCompile Include="PlayerView.cpp">
-      <Filter>source</Filter>
+      <Filter>source\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerInfo.cpp">
+      <Filter>source\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="MonsterInfo.cpp">
+      <Filter>source\Monster</Filter>
+    </ClCompile>
+    <ClCompile Include="MonsterStat.cpp">
+      <Filter>source\Monster</Filter>
+    </ClCompile>
+    <ClCompile Include="InventoryInfo.cpp">
+      <Filter>source\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="ItemInfo.cpp">
+      <Filter>source\Item</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="InventoryInfo.h">
-      <Filter>source</Filter>
-    </ClInclude>
-    <ClInclude Include="ItemInfo.h">
-      <Filter>source</Filter>
-    </ClInclude>
-    <ClInclude Include="MonsterInfo.h">
-      <Filter>source</Filter>
-    </ClInclude>
-    <ClInclude Include="PlayerInfo.h">
-      <Filter>source</Filter>
-    </ClInclude>
     <ClInclude Include="mainBranch.h">
       <Filter>source\branch</Filter>
     </ClInclude>
@@ -96,20 +93,32 @@
     <ClInclude Include="CreatureStat.h">
       <Filter>source</Filter>
     </ClInclude>
-    <ClInclude Include="ItemNumber.h">
-      <Filter>source</Filter>
-    </ClInclude>
-    <ClInclude Include="MonsterStat.h">
-      <Filter>source</Filter>
-    </ClInclude>
-    <ClInclude Include="PlayerStat.h">
-      <Filter>source</Filter>
-    </ClInclude>
     <ClInclude Include="Type.h">
       <Filter>source</Filter>
     </ClInclude>
+    <ClInclude Include="PlayerStat.h">
+      <Filter>source\Player</Filter>
+    </ClInclude>
     <ClInclude Include="PlayerView.h">
-      <Filter>source</Filter>
+      <Filter>source\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerInfo.h">
+      <Filter>source\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="MonsterInfo.h">
+      <Filter>source\Monster</Filter>
+    </ClInclude>
+    <ClInclude Include="MonsterStat.h">
+      <Filter>source\Monster</Filter>
+    </ClInclude>
+    <ClInclude Include="InventoryInfo.h">
+      <Filter>source\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="ItemInfo.h">
+      <Filter>source\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="ItemNumber.h">
+      <Filter>source\Item</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

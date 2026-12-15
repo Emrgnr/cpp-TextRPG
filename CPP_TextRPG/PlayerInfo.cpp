@@ -137,6 +137,10 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 	}
 	else
 	{
+		// 스탯 수정
+		RemoveEquipBonus(_equipmentList[equipmentIndex]);
+		AddEquipBonus(_inventory[inventoryIndex / 10][inventoryIndex % 10].item);
+
 		// 아이템 자체 위치 변경
 		ChangeItemPosition(_equipmentList[equipmentIndex], _inventory[inventoryIndex / 10][inventoryIndex % 10].item);
 		return EquipItemState::Swapped;
@@ -209,7 +213,6 @@ int PlayerInfo::BuildInventoryItemMap(int itemMap[]) const
 	return count;
 
 }
-
 
 PlayerInfo::SlotResultForAdd PlayerInfo::FindSlotResultForAdd(const ItemInfo& item, int addCount) const
 {
