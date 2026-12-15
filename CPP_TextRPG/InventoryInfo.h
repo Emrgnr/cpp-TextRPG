@@ -19,6 +19,14 @@ enum class InventoryMoveItemState
 	SwapPartial,
 	Error
 };
+enum class InventoryRemoveItemState
+{
+	Removed,
+	NotFound,
+	NotEnough,
+	Error
+};
+
 
 // - Review
 // GetMaxSlotCount로 접근하도록 만들 예정
@@ -44,15 +52,15 @@ public:
 	// - Review
 	// 아이템 추가 부분 이동 +  호출처 변경
 	// 아이템 이동 부분 이동 + 호출처 변경
-
+	// 아이템 삭제 부분 이동 + 호출처 변경
 	InventoryAddItemState TryAddItem(const ItemInfo& item, int count = 1);
+	InventoryRemoveItemState TryRemoveItem(const ItemInfo& item, int count = 1);
 	InventoryMoveItemState TryMoveItem(int fromIndex, int toIndex, int count);
-
 	// - Review
 	// 슬롯 Empty 체크 함수 이동 + 호출처 변경
 	// 아이템 슬롯 교체 함수 이동 + 내부에서만 호출
-	bool IsInventorySlotEmpty(int index) const { return At(index).item.id == ITEM_NUMBER::NONE; }
 
+	bool IsInventorySlotEmpty(int index) const { return At(index).item.id == ITEM_NUMBER::NONE; }
 
 private:
 	bool SwapInventoryItemSlot(int fromIndex, int toIndex);
@@ -66,6 +74,23 @@ private:
 	};
 	SlotResultForAdd FindSlotResultForAdd(const ItemInfo& item, int addCount) const;
 
+	struct RemoveEntry
+	{
+		RemoveEntry() : slotIndex(0), count(0) {}
+		RemoveEntry(int inSlotIndex, int inCount) : slotIndex(inSlotIndex), count(inCount) {}
+
+		int slotIndex;
+		int count;
+	};
+	struct SlotResultForRemove
+	{
+		SlotResultForRemove() : state(InventoryRemoveItemState::Error), entries(), entryCount(0) {}
+
+		InventoryRemoveItemState state;
+		RemoveEntry entries[INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT];
+		int entryCount;
+	};
+	SlotResultForRemove FindSlotResultForRemove(const ItemInfo& item, int removeCount) const;
 
 public:
 	InventorySlot& At(int index) { return _slots[index]; }

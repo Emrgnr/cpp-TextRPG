@@ -1,25 +1,7 @@
 #include "PlayerInfo.h"
 #include <iostream>
 
-InventoryRemoveItemState PlayerInfo::TryRemoveItem(const ItemInfo& item, int count)
-{
-	SlotResultForRemove result = FindSlotResultForRemove(item, count);
 
-	// Not Found, Not Enough
-	if (result.state != InventoryRemoveItemState::Removed)
-		return result.state;
-
-	for (int i = 0; i < result.entryCount; i++)
-	{
-		InventorySlot& slot = SlotAt(result.entries[i].slotIndex);
-		slot.count -= result.entries[i].count;
-
-		if (slot.count == 0)
-			slot.item = ItemInfo();
-	}
-
-	return result.state;
-}
 UnEquipItemState PlayerInfo::TryUnEquip(int equipmentIndex)
 {
 	if (IsEquipmentSlotEmpty(equipmentIndex))
@@ -97,7 +79,7 @@ InventoryRemoveItemState PlayerInfo::SellItemToShop(const ItemInfo& item, int se
 {
 	int totalPrice = item.price * sellCount;
 
-	InventoryRemoveItemState state = TryRemoveItem(item, sellCount);
+	InventoryRemoveItemState state = _inventory.TryRemoveItem(item, sellCount);
 
 	if (state != InventoryRemoveItemState::NotFound  &&
 		state != InventoryRemoveItemState::NotEnough &&
@@ -144,43 +126,3 @@ int PlayerInfo::BuildInventoryItemMap(int itemMap[]) const
 
 }
 
-PlayerInfo::SlotResultForRemove PlayerInfo::FindSlotResultForRemove(const ItemInfo& item, int removeCount) const
-{
-	SlotResultForRemove result;
-	result.state = InventoryRemoveItemState::Error;
-
-	int remain = removeCount;
-	bool found = false;
-	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
-	{
-		const InventorySlot& slot = GetInventorySlot(slotIndex);
-
-		if (slot.count < 1 || slot.item.id != item.id)
-			continue;
-
-		// 지우려는 카운트와 현재 슬롯에 존재하는 카운트간의 값을 비교
-		found = true;
-		int take = remain;
-		if (slot.count < take)
-		{
-			take = slot.count;
-		}
-		// 동일한 id를 가진 각 슬롯에서 뺴야하는 값
-		result.entries[result.entryCount++] = { slotIndex, take };
-		remain -= take;
-
-		// 남은 값이 0이 되면 break;
-		if (remain == 0)
-			break;
-	}
-
-	if (found == false)
-		result.state = InventoryRemoveItemState::NotFound;
-	else if (remain > 0)
-		result.state = InventoryRemoveItemState::NotEnough;
-	else
-		result.state = InventoryRemoveItemState::Removed;
-
-
-	return result;
-}

@@ -4,13 +4,6 @@
 
 
 // 반환 할 "결과"의 역할을 한다.
-enum class InventoryRemoveItemState
-{
-	Removed,
-	NotFound,
-	NotEnough,
-	Error
-};
 
 enum class EquipItemState
 {
@@ -65,6 +58,10 @@ public:
 
 	const ItemInfo& GetInventoryItemInfo(int index) const { return SlotAt(index).item; }
 	const ItemInfo& GetEquipmentItemInfo(int index) const { return _equipmentList[index]; }
+
+
+	// - Review 
+	// 추후 삭제해야하나 호출처가 너무 많음. 현재 참조로 여러곳에서 호출중인데, null인 경우를 고려해야하기에 나중에 큰 수정이 있을 것 같음.
 	const InventorySlot& GetInventorySlot(int inventoryIndex) const { return SlotAt(inventoryIndex); }
 
 	
@@ -75,30 +72,14 @@ public:
 	InventoryAddItemState BuyItemToShop(const ItemInfo& item, int buyCount);
 	InventoryRemoveItemState SellItemToShop(const ItemInfo& item, int sellCount);
 
-	InventoryRemoveItemState TryRemoveItem(const ItemInfo& item, int count = 1);
+
 	UnEquipItemState TryUnEquip(int equipmentIndex);
 	EquipItemState TryEquip(int inventoryIndex);
 
 	
 private:
 
-	struct RemoveEntry
-	{
-		RemoveEntry() : slotIndex(0), count(0) {}
-		RemoveEntry(int inSlotIndex, int inCount) : slotIndex(inSlotIndex), count(inCount) { }
 
-		int slotIndex;
-		int count;
-	};
-	struct SlotResultForRemove
-	{
-		SlotResultForRemove() : state(InventoryRemoveItemState::Error), entries(), entryCount(0) {}
-
-		InventoryRemoveItemState state;
-		RemoveEntry entries[INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT];
-		int entryCount;
-	};
-	SlotResultForRemove FindSlotResultForRemove(const ItemInfo& item, int removeCount) const;
 
 	void CleanInventoryItem(int slotIndex)
 	{

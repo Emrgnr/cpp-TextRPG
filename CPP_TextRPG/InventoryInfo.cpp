@@ -16,7 +16,25 @@ InventoryAddItemState InventoryInfo::TryAddItem(const ItemInfo& item, int count)
 	return result.state;
 }
 
+InventoryRemoveItemState InventoryInfo::TryRemoveItem(const ItemInfo& item, int count)
+{
+	SlotResultForRemove result = FindSlotResultForRemove(item, count);
 
+	// Not Found, Not Enough
+	if (result.state != InventoryRemoveItemState::Removed)
+		return result.state;
+
+	for (int i = 0; i < result.entryCount; i++)
+	{
+		InventorySlot& slot = At(result.entries[i].slotIndex);
+		slot.count -= result.entries[i].count;
+
+		if (slot.count == 0)
+			slot.item = ItemInfo();
+	}
+
+	return result.state;
+}
 InventoryMoveItemState InventoryInfo::TryMoveItem(int fromIndex, int toIndex, int count)
 {
 	const int slotMax = INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT;
@@ -71,8 +89,6 @@ InventoryMoveItemState InventoryInfo::TryMoveItem(int fromIndex, int toIndex, in
 	return InventoryMoveItemState::Error;
 }
 
-
-
 bool InventoryInfo::SwapInventoryItemSlot(int fromIndex, int toIndex)
 {
 	if (fromIndex == toIndex)
@@ -86,8 +102,6 @@ bool InventoryInfo::SwapInventoryItemSlot(int fromIndex, int toIndex)
 	to = temp;
 	return true;
 }
-
-
 
 InventoryInfo::SlotResultForAdd InventoryInfo::FindSlotResultForAdd(const ItemInfo& item, int addCount) const
 {
@@ -111,4 +125,45 @@ InventoryInfo::SlotResultForAdd InventoryInfo::FindSlotResultForAdd(const ItemIn
 
 	// 현재는 인벤토리가 꽉 찬 경우만 예외로 해당
 	return { -1, InventoryAddItemState::Full };
+}
+
+InventoryInfo::SlotResultForRemove InventoryInfo::FindSlotResultForRemove(const ItemInfo& item, int removeCount) const
+{
+	SlotResultForRemove result;
+	result.state = InventoryRemoveItemState::Error;
+
+	int remain = removeCount;
+	bool found = false;
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+	{
+		const InventorySlot& slot = At(slotIndex);
+
+		if (slot.count < 1 || slot.item.id != item.id)
+			continue;
+
+		// 지우려는 카운트와 현재 슬롯에 존재하는 카운트간의 값을 비교
+		found = true;
+		int take = remain;
+		if (slot.count < take)
+		{
+			take = slot.count;
+		}
+		// 동일한 id를 가진 각 슬롯에서 뺴야하는 값
+		result.entries[result.entryCount++] = { slotIndex, take };
+		remain -= take;
+
+		// 남은 값이 0이 되면 break;
+		if (remain == 0)
+			break;
+	}
+
+	if (found == false)
+		result.state = InventoryRemoveItemState::NotFound;
+	else if (remain > 0)
+		result.state = InventoryRemoveItemState::NotEnough;
+	else
+		result.state = InventoryRemoveItemState::Removed;
+
+
+	return result;
 }

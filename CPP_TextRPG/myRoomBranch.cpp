@@ -208,12 +208,15 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 	int switchInput;
 	std::cin >> switchInput;
 
+	const int inv_newMoveIndex = newMoveIndex - 1;
+	const int inv_moveItemIndex = moveItemIndex - 1;
+
 	// switch 예외
 	switch (switchInput)
 	{
 		// 이동
 	case 1:
-		switch (playerInfo.Inventory().TryMoveItem(moveItemIndex - 1, newMoveIndex - 1, moveItemCount))
+		switch (playerInfo.Inventory().TryMoveItem(inv_moveItemIndex, inv_newMoveIndex, moveItemCount))
 		{
 		case InventoryMoveItemState::EmptySlot:
 			std::cout << "새로운 위치로 이동이 완료되었습니다. " << std::endl;
@@ -225,13 +228,13 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 			std::cout << "새로운 위치로 이동이 완료되었습니다. " << std::endl;
 			std::cout << "이전 위치 번호: " << moveItemIndex << std::endl;
 			std::cout << "신규 위치 번호: " << newMoveIndex << std::endl;
-			std::cout << "해당 슬롯에 존재하는 아이템 개수: " << playerInfo.GetInventorySlot(newMoveIndex-1).count << std::endl;
+			std::cout << "해당 슬롯에 존재하는 아이템 개수: " << playerInfo.GetInventorySlot(inv_newMoveIndex).count << std::endl;
 			break;
 
 		case InventoryMoveItemState::Swapped:
 			std::cout << "선택한 각 아이템의 위치가 변경되었습니다." << std::endl;
-			std::cout << playerInfo.GetInventoryItemInfo(newMoveIndex-1).name << " 아이템의 새로운 위치 번호: " << newMoveIndex << std::endl;
-			std::cout << playerInfo.GetInventoryItemInfo(moveItemIndex-1).name << " 아이템의 새로운 위치 번호: " << moveItemIndex << std::endl;
+			std::cout << playerInfo.GetInventoryItemInfo(inv_newMoveIndex).name << " 아이템의 새로운 위치 번호: " << newMoveIndex << std::endl;
+			std::cout << playerInfo.GetInventoryItemInfo(inv_moveItemIndex).name << " 아이템의 새로운 위치 번호: " << moveItemIndex << std::endl;
 			break;
 		case InventoryMoveItemState::NotEnough:
 			std::cout << "개수가 충분하지 않습니다. " << std::endl;
@@ -304,7 +307,7 @@ void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex)
 	switch (switchInput)
 	{
 	case 1:
-		switch (playerInfo.TryRemoveItem(deleteItemSlot.item, deleteItemCount))
+		switch (playerInfo.Inventory().TryRemoveItem(deleteItemSlot.item, deleteItemCount))
 		{
 		case InventoryRemoveItemState::Removed:
 		{
