@@ -21,8 +21,8 @@ void PrintInventory(const PlayerInfo& playerInfo)
 {
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 	{
-		if (playerInfo.Inventory().GetSlot(slotIndex) != nullptr)
-			std::cout << "[" << (slotIndex + 1) << "] " << playerInfo.Inventory().GetSlot(slotIndex)->item.name << "\t";
+		if (playerInfo.Inventory().GetOccupiedSlot(slotIndex) != nullptr)
+			std::cout << "[" << (slotIndex + 1) << "] " << playerInfo.Inventory().GetOccupiedSlot(slotIndex)->item.name << "\t";
 		else
 			std::cout << "[" << (slotIndex + 1) << "] " << "빈 슬롯" << "\t";
 
@@ -42,8 +42,8 @@ void PrintFilteringSlots(const PlayerInfo& playerInfo, const int filterMap[], in
 	{
 		int invIndex = filterMap[slotIndex];
 
-		if (playerInfo.Inventory().GetSlot(invIndex) == nullptr)
-			std::cout << "[" << (invIndex + 1) << "] " << playerInfo.Inventory().GetSlot(invIndex)->item.name << "\t";
+		if (playerInfo.Inventory().GetOccupiedSlot(invIndex) != nullptr)
+			std::cout << "[" << (invIndex + 1) << "] " << playerInfo.Inventory().GetOccupiedSlot(invIndex)->item.name << "\t";
 	}
 	std::cout << std::endl;
 }

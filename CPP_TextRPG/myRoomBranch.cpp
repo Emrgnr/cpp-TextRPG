@@ -56,7 +56,7 @@ void EnterPlayerCurrentInventoryState(PlayerInfo& playerInfo)
 			// Review
 			// 인덱스를 슬롯으로 바꾸는 지점
 			// nullptr 검사를 한다.
-			const InventorySlot* slot = playerInfo.Inventory().GetSlot(inventoryIndex);
+			const InventorySlot* slot = playerInfo.Inventory().GetOccupiedSlot(inventoryIndex);
 			if (slot == nullptr)
 			{
 				std::cout << "잘못된 번호입니다." << std::endl;
@@ -207,8 +207,10 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& sl
 	int newMoveIndex;
 	std::cin >> newMoveIndex;
 
-	const InventorySlot* newSlot = playerInfo.Inventory().GetSlot(newMoveIndex - 1);
-	if (newSlot == nullptr)
+	const InventorySlot* newSlot = playerInfo.Inventory().GetOccupiedSlot(newMoveIndex - 1);
+
+	// 
+	if (playerInfo.Inventory().IsValidIndex(newMoveIndex-1))
 	{
 		std::cout << "잘못된 번호입니다." << std::endl;
 		return;
@@ -436,10 +438,10 @@ void EnterEquipState(PlayerInfo& playerInfo)
 		// 인벤토리 실제 인덱스
 		int inventoryIndex = equipIndex - 1;
 
-		const InventorySlot* slot = playerInfo.Inventory().GetSlot(inventoryIndex);
+		const InventorySlot* slot = playerInfo.Inventory().GetOccupiedSlot(inventoryIndex);
 
 		// 범위초과, 빈슬롯, 장비가 아닌 경우
-		if (slot == nullptr || playerInfo.IsEquipment(inventoryIndex))
+		if (slot == nullptr || playerInfo.IsEquipment(inventoryIndex) == false)
 		{
 			std::cout << "잘못된 번호입니다. 다시 입력해주세요" << std::endl;
 			continue;

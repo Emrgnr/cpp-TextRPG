@@ -113,15 +113,20 @@ int InventoryInfo::BuildItemMap(int itemMap[]) const
 	return count;
 }
 
-const InventorySlot* InventoryInfo::GetSlot(int index) const
+const InventorySlot* InventoryInfo::GetOccupiedSlot(int index) const
 {
-	if (index > INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT ||
-		index < 0 || 
-		IsSlotEmpty(index)
-		)
+	if (IsValidIndex(index)|| IsSlotEmpty(index))
 		return nullptr;
 
 	return &At(index);
+}
+
+bool InventoryInfo::IsValidIndex(int index) const
+{
+	if (index >= INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT || index < 0)
+		return false;
+
+	return true;
 }
 
 bool InventoryInfo::SwapInventoryItemSlot(int fromIndex, int toIndex)

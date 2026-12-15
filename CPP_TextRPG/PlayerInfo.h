@@ -58,7 +58,7 @@ public:
 	// "인덱스를 슬롯으로 바꾸는 곳마다 한번"이 nullptr 검사의 기준
 	bool IsEquipment(int index) const 
 	{
-		const InventorySlot* slot = _inventory.GetSlot(index);
+		const InventorySlot* slot = _inventory.GetOccupiedSlot(index);
 		return slot != nullptr && slot->item.type == ITEM_TYPE::Equipment;
 	}
 

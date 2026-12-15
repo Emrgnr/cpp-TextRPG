@@ -26,7 +26,7 @@ UnEquipItemState PlayerInfo::TryUnEquip(int equipmentIndex)
 }
 EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 {
-	const InventorySlot* slot = _inventory.GetSlot(inventoryIndex);
+	const InventorySlot* slot = _inventory.GetOccupiedSlot(inventoryIndex);
 
 	// 범위 초과, 빈 슬롯
 	if (slot == nullptr)
