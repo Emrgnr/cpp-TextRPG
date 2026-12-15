@@ -21,8 +21,8 @@ void PrintInventory(const PlayerInfo& playerInfo)
 {
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 	{
-		if (playerInfo.Inventory().IsSlotEmpty(slotIndex) == false)
-			std::cout << "[" << (slotIndex + 1) << "] " << playerInfo.GetInventoryItemInfo(slotIndex).name << "\t";
+		if (playerInfo.Inventory().GetSlot(slotIndex) != nullptr)
+			std::cout << "[" << (slotIndex + 1) << "] " << playerInfo.Inventory().GetSlot(slotIndex)->item.name << "\t";
 		else
 			std::cout << "[" << (slotIndex + 1) << "] " << "빈 슬롯" << "\t";
 

@@ -50,13 +50,6 @@ public:
 	void AddEquipBonus(const ItemInfo& item) { ApplyEquipBonus(item.hp, item.att, item.def, +1); }
 	void RemoveEquipBonus(const ItemInfo& item) { ApplyEquipBonus(item.hp, item.att, item.def, -1); }
 public:
-
-	// - Review 
-	// 추후 삭제해야하나 호출처가 너무 많음. 현재 참조로 여러곳에서 호출중인데, null인 경우를 고려해야함.
-	// InventoryInfo쪽에 InventorySlot* GetSlot함수를 만들어두고, nullptr로 검증하여 호출부쪽에서는 인덱스가 아닌 참조로 받게 하는걸 생각중임 
-	const ItemInfo& GetInventoryItemInfo(int index) const { return SlotAt(index).item; }
-	const InventorySlot& GetInventorySlot(int inventoryIndex) const { return SlotAt(inventoryIndex); }
-
 	InventoryAddItemState BuyItemToShop(const ItemInfo& item, int buyCount);
 	InventoryRemoveItemState SellItemToShop(const ItemInfo& item, int sellCount);
 
@@ -82,17 +75,9 @@ private:
 		_equipmentList[slotIndex] = ItemInfo();
 	}
 public:
-	// Review
-	// 인벤토리 접근용 함수. 일반 접근 + const 객체쪽에서 호출하는 용도
 	InventoryInfo& Inventory() { return _inventory; }
 	const InventoryInfo& Inventory() const { return _inventory; }
 
-private:
-	// - Review
-	// 호출하는곳 내부가 const라면 읽기 전용으로 호출하도록
-	// InventoryInfo쪽으로 옮긴 뒤 사라질 함수들
-	InventorySlot& SlotAt(int index) { return _inventory.At(index); }
-	const InventorySlot& SlotAt(int index) const { return _inventory.At(index); }
 
 private:
 	bool			_isMade;

@@ -101,7 +101,7 @@ private:
 	};
 	SlotResultForRemove FindSlotResultForRemove(const ItemInfo& item, int removeCount) const;
 
-public:
+private:
 	InventorySlot& At(int index) { return _slots[index]; }
 	const InventorySlot& At(int index) const { return _slots[index]; }
 

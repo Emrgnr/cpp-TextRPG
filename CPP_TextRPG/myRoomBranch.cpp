@@ -196,7 +196,6 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& sl
 	}
 
 	// 전체 인벤토리 출력(빈 슬롯 포함해서)
-	// 추후 수정
 	PrintInventory(playerInfo);
 
 	std::cout << "---------------------------------" << std::endl;
@@ -413,7 +412,6 @@ void EnterEquipState(PlayerInfo& playerInfo)
 		int equipCount = BuildEquipMap(playerInfo, equipMap);
 
 		// 현재 인벤토리내 장비 리스트가 전부 뜸
-		//PrintInventory(playerInfo);
 		PrintFilteringSlots(playerInfo, equipMap, equipCount);
 
 		if (equipCount <= 0)
@@ -466,7 +464,7 @@ void EnterEquipState(PlayerInfo& playerInfo)
 		case 1:
 			// 장비 상세 정보만 확인하고 나옴.
 			// 수정 해야함
-			// PrintInventoryItemInfo(playerInfo, inventoryIndex);
+			PrintInventoryItemInfo(playerInfo, *slot);
 			break;
 		case 2:
 			switch(playerInfo.TryEquip(inventoryIndex))

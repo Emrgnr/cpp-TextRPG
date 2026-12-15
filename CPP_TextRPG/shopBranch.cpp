@@ -39,7 +39,6 @@ void EnterItemBuyingState(PlayerInfo& playerInfo)
 	// Review
 	// Shop의 경우 인벤토리가 아니라 실제 itemTable에 접근중이다.
 	// nullptr 검사는 이걸로 대체하고 아래부터는 참조로 받기로 했다.
-	// 이런 방법이 맞는걸까 ?
 	if (choiceIndex < 1 || choiceIndex > shopCount)
 	{
 		std::cout << "잘못된 번호입니다 ! " << std::endl;

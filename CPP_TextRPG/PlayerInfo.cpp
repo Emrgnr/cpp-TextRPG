@@ -49,7 +49,7 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 			return EquipItemState::Error;
 
 		// 장착
-		_equipmentList[equipmentIndex] = GetInventoryItemInfo(inventoryIndex);
+		_equipmentList[equipmentIndex] = item;
 
 		// 스탯 증가
 		AddEquipBonus(_equipmentList[equipmentIndex]);
