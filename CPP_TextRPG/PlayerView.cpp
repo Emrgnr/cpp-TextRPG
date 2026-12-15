@@ -30,37 +30,44 @@ void PrintInventory(const PlayerInfo& playerInfo)
 			std::cout << std::endl;
 	}
 }
+
+// Review 
+// 기존에 GetInventoryItemInfo를 했던 부분 GetSlot으로 검증 및 출력까지 담당
+// 인덱스를 슬롯 정보로 해석하는 구간이기에, nullptr 검사를 해줬다.
+// 하나의 인덱스를 받고 해당 정보를 보여주는게 아니라, 순회하면서 보여주는 개념이라 이미 검증된걸 넘겨준다는 개념이 성립하지 않는다.
+// 안에서 검증한다.
 void PrintFilteringSlots(const PlayerInfo& playerInfo, const int filterMap[], int count)
 {
 	for (int slotIndex = 0; slotIndex < count; slotIndex++)
 	{
 		int invIndex = filterMap[slotIndex];
 
-		if (playerInfo.Inventory().IsSlotEmpty(invIndex) == false)
-			std::cout << "[" << (invIndex + 1) << "] " << playerInfo.GetInventoryItemInfo(invIndex).name << "\t";
+		if (playerInfo.Inventory().GetSlot(invIndex) == nullptr)
+			std::cout << "[" << (invIndex + 1) << "] " << playerInfo.Inventory().GetSlot(invIndex)->item.name << "\t";
 	}
 	std::cout << std::endl;
 }
-void PrintInventoryItemInfo(PlayerInfo& playerInfo, int itemIndex)
-{
-	const InventorySlot& itemSlot = playerInfo.GetInventorySlot(itemIndex);
 
-	if (playerInfo.IsEquipment(itemIndex) == false)
+// Review
+// 이미 검증된 슬롯을 인자로 넘겨줘서 아래서 활용하는 방식으로 수정
+void PrintInventoryItemInfo(PlayerInfo& playerInfo, const InventorySlot& slot)
+{
+	if (slot.item.type != ITEM_TYPE::Equipment)
 	{
 		std::cout << "해당 아이템의 상세 정보를 확인합니다" << std::endl << std::endl;
 		std::cout << "---------------------------------" << std::endl;
-		std::cout << "NAME  : " << itemSlot.item.name << std::endl;
-		std::cout << "COUNT : " << itemSlot.count << std::endl;
+		std::cout << "NAME  : " << slot.item.name << std::endl;
+		std::cout << "COUNT : " << slot.count << std::endl;
 		std::cout << "---------------------------------" << std::endl;
 	}
 	else
 	{
 		std::cout << "해당 장비의 상세 정보를 확인합니다" << std::endl << std::endl;
 		std::cout << "---------------------------------" << std::endl;
-		std::cout << "NAME : " << itemSlot.item.name << std::endl;
-		std::cout << "HP : " << itemSlot.item.hp << std::endl;
-		std::cout << "ATT : " << itemSlot.item.att << std::endl;
-		std::cout << "DEF : " << itemSlot.item.def << std::endl;
+		std::cout << "NAME : " << slot.item.name << std::endl;
+		std::cout << "HP : " <<   slot.item.hp << std::endl;
+		std::cout << "ATT : " <<  slot.item.att << std::endl;
+		std::cout << "DEF : " <<  slot.item.def << std::endl;
 		std::cout << "---------------------------------" << std::endl;
 	}
 }

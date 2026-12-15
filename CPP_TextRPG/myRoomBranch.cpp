@@ -26,7 +26,6 @@ void EnterPlayerCurrentInventoryState(PlayerInfo& playerInfo)
 			break;
 		}
 
-		//PrintInventory(playerInfo);
 		PrintFilteringSlots(playerInfo, invMap, invCount);
 		std::cout << "\n";
 		std::cout << "---------------------------------" << std::endl;
@@ -54,6 +53,16 @@ void EnterPlayerCurrentInventoryState(PlayerInfo& playerInfo)
 			std::cin >> itemIndex;
 
 			int inventoryIndex = itemIndex - 1;
+			// Review
+			// 인덱스를 슬롯으로 바꾸는 지점
+			// nullptr 검사를 한다.
+			const InventorySlot* slot = playerInfo.Inventory().GetSlot(inventoryIndex);
+			if (slot == nullptr)
+			{
+				std::cout << "잘못된 번호입니다." << std::endl;
+				return;
+			}
+
 			std::cout << "---------------------------------" << std::endl;
 			std::cout << "아이템 번호를 선택하셨습니다. 어떻게 하시겠습니까 ?" << std::endl;
 			std::cout << "(1) 상세 정보 확인 (2) 아이템 위치 변경 (3) 아이템 버리기 (4) 아무것도 하지 않기" << std::endl;
@@ -63,20 +72,22 @@ void EnterPlayerCurrentInventoryState(PlayerInfo& playerInfo)
 			int inventoryAction;
 			std::cin >> inventoryAction;
 
-			// TODO: action 예외
+			// Review
+			// 넘겨줄떄는 참조로 넘겨준다. 위에서 이미 검증을 했으니까.
+			// 구조의 가지는 알아야하는 범위를 줄이는대서 나온다.
 			switch (static_cast<CHECK_INVENTORY_STATE>(inventoryAction))
 			{
 			// 상세 정보 확인
 			case CHECK_INVENTORY_STATE::ShowItemInfo:
-				PrintInventoryItemInfo(playerInfo, inventoryIndex);
+				PrintInventoryItemInfo(playerInfo, *slot);
 				break;
 			// 아이템 위치 변경
 			case CHECK_INVENTORY_STATE::MoveItem: // Done
-				EnterMoveInventoryItemState(playerInfo, inventoryIndex, itemIndex);
+				EnterMoveInventoryItemState(playerInfo, *slot, itemIndex);
 				break;
 			// 아이템 버리기
 			case CHECK_INVENTORY_STATE::DeleteItem: // Done
-				EnterDeleteInventoryItemState(playerInfo, inventoryIndex);
+				EnterDeleteInventoryItemState(playerInfo, *slot);
 				break;
 				// 아무것도 하지 않기(되돌아가기)
 			case CHECK_INVENTORY_STATE::Back:
@@ -152,18 +163,16 @@ int BuildEquipMap(const PlayerInfo& playerInfo, int equipmap[])
 
 
 // Action State
-void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int moveItemIndex)
+void EnterMoveInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& slot, int moveIndex)
 {
-	const InventorySlot& moveItemSlot = playerInfo.GetInventorySlot(inventoryIndex);
-
 	int moveItemCount = 1;
 	// 개수가 한 개를 초과하는 경우
-	if (moveItemSlot.HasMutipleItems())
+	if (slot.HasMutipleItems())
 	{
 		while (true)
 		{
 			std::cout << "---------------------------------" << std::endl;;
-			std::cout << "현재 슬롯의 이동하려는 아이템의 총 개수가 " << moveItemSlot.count << "개 입니다" << std::endl;
+			std::cout << "현재 슬롯의 이동하려는 아이템의 총 개수가 " << slot.count << "개 입니다" << std::endl;
 			std::cout << "몇 개를 이동시키시겠습니까 ?" << std::endl;
 			std::cout << "---------------------------------" << std::endl;
 			std::cout << ">";
@@ -176,7 +185,7 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 				std::cout << "잘못된 번호입니다. 다시 입력해주세요. " << std::endl;
 				continue;
 			}
-			if (count > moveItemSlot.count)
+			if (count > slot.count)
 			{
 				std::cout << "현재 가지고있는 수량보다 많은 개수의 아이템을 이동시킬 수 없습니다. 다시 입력해주세요." << std::endl;
 				continue;
@@ -187,19 +196,27 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 	}
 
 	// 전체 인벤토리 출력(빈 슬롯 포함해서)
+	// 추후 수정
 	PrintInventory(playerInfo);
 
 	std::cout << "---------------------------------" << std::endl;
 	std::cout << "선택한 아이템을 몇 번으로 이동시키시겠습니까 ?" << std::endl;
-	std::cout << "선택한 아이템의 번호 : " << moveItemIndex << std::endl;
+	std::cout << "선택한 아이템의 번호 : " << moveIndex << std::endl;
 	std::cout << "---------------------------------" << std::endl;
 	std::cout << ">";
 
 	int newMoveIndex;
 	std::cin >> newMoveIndex;
 
+	const InventorySlot* newSlot = playerInfo.Inventory().GetSlot(newMoveIndex - 1);
+	if (newSlot == nullptr)
+	{
+		std::cout << "잘못된 번호입니다." << std::endl;
+		return;
+	}
+
 	std::cout << "---------------------------------" << std::endl;
-	std::cout << "이전 위치 번호: " << moveItemIndex << std::endl;
+	std::cout << "이전 위치 번호: " << moveIndex << std::endl;
 	std::cout << "신규 위치 번호: " << newMoveIndex << std::endl;
 	std::cout << "이동 시키시겠습니까 ?(이 선택은 되돌릴 수 없습니다)" << std::endl;
 	std::cout << "(1) 예 (2) 아니요" << std::endl;
@@ -208,33 +225,33 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 	int switchInput;
 	std::cin >> switchInput;
 
-	const int inv_newMoveIndex = newMoveIndex - 1;
-	const int inv_moveItemIndex = moveItemIndex - 1;
+	const std::string oldName = slot.item.name;
+	const std::string newName = (*newSlot).item.name;
 
 	// switch 예외
 	switch (switchInput)
 	{
 		// 이동
 	case 1:
-		switch (playerInfo.Inventory().TryMoveItem(inv_moveItemIndex, inv_newMoveIndex, moveItemCount))
+		switch (playerInfo.Inventory().TryMoveItem(moveIndex-1, newMoveIndex-1, moveItemCount))
 		{
 		case InventoryMoveItemState::EmptySlot:
 			std::cout << "새로운 위치로 이동이 완료되었습니다. " << std::endl;
-			std::cout << "이전 위치 번호: " << moveItemIndex << std::endl;
+			std::cout << "이전 위치 번호: " << moveIndex << std::endl;
 			std::cout << "신규 위치 번호: " << newMoveIndex << std::endl;
 			break;
 
 		case InventoryMoveItemState::Stacked:
 			std::cout << "새로운 위치로 이동이 완료되었습니다. " << std::endl;
-			std::cout << "이전 위치 번호: " << moveItemIndex << std::endl;
+			std::cout << "이전 위치 번호: " << moveIndex << std::endl;
 			std::cout << "신규 위치 번호: " << newMoveIndex << std::endl;
-			std::cout << "해당 슬롯에 존재하는 아이템 개수: " << playerInfo.GetInventorySlot(inv_newMoveIndex).count << std::endl;
+			std::cout << "해당 슬롯에 존재하는 아이템 개수: " << newSlot->count << std::endl;
 			break;
 
 		case InventoryMoveItemState::Swapped:
 			std::cout << "선택한 각 아이템의 위치가 변경되었습니다." << std::endl;
-			std::cout << playerInfo.GetInventoryItemInfo(inv_newMoveIndex).name << " 아이템의 새로운 위치 번호: " << newMoveIndex << std::endl;
-			std::cout << playerInfo.GetInventoryItemInfo(inv_moveItemIndex).name << " 아이템의 새로운 위치 번호: " << moveItemIndex << std::endl;
+			std::cout << oldName << " 아이템의 새로운 위치 번호: " << newMoveIndex << std::endl;
+			std::cout << newName << " 아이템의 새로운 위치 번호: " << moveIndex << std::endl;
 			break;
 		case InventoryMoveItemState::NotEnough:
 			std::cout << "개수가 충분하지 않습니다. " << std::endl;
@@ -259,21 +276,21 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 		return;
 	}
 }
-void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex)
+
+void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& slot)
 {
 	int deleteItemCount = 1;
-	const InventorySlot& deleteItemSlot = playerInfo.GetInventorySlot(inventoryIndex);
 
-	const std::string saved_itemName = deleteItemSlot.item.name;   // 복사
-	const ITEM_NUMBER saved_itemId = deleteItemSlot.item.id;
+	const std::string saved_itemName = slot.item.name;   // 복사
+	const ITEM_NUMBER saved_itemId = slot.item.id;
 
 	// 개수가 한 개를 초과하는 경우
-	if (deleteItemSlot.HasMutipleItems())
+	if (slot.HasMutipleItems())
 	{
 		while (true)
 		{
 			std::cout << "---------------------------------" << std::endl;;
-			std::cout << "현재 슬롯에 있는 아이템의 총 개수가 " << deleteItemSlot.count << "개 입니다" << std::endl;
+			std::cout << "현재 슬롯에 있는 아이템의 총 개수가 " << slot.count << "개 입니다" << std::endl;
 			std::cout << "몇 개를 버리시겠습니까 ?" << std::endl;
 			std::cout << "---------------------------------" << std::endl;
 			std::cout << ">";
@@ -286,7 +303,7 @@ void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex)
 				std::cout << "잘못된 번호입니다. 다시 입력해주세요. " << std::endl;
 				continue;
 			}
-			else if (input > deleteItemSlot.count)
+			else if (input > slot.count)
 			{
 				std::cout << "현재 가지고있는 수량보다 많은 개수의 아이템을 버릴 수 없습니다. 다시 입력해주세요." << std::endl;
 				continue;
@@ -307,7 +324,7 @@ void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex)
 	switch (switchInput)
 	{
 	case 1:
-		switch (playerInfo.Inventory().TryRemoveItem(deleteItemSlot.item, deleteItemCount))
+		switch (playerInfo.Inventory().TryRemoveItem(slot.item, deleteItemCount))
 		{
 		case InventoryRemoveItemState::Removed:
 		{
@@ -356,6 +373,10 @@ void EnterUnEquipState(PlayerInfo& playerInfo)
 		std::cout << "장착 해제 할 장비 번호를 선택해주세요 !" << std::endl;
 		int slotIndex;
 		std::cin >> slotIndex;
+
+		// Review
+		// 인벤토리 아이템이 아니라서 GetSlot으로 검증할 수 없다.
+		// 위에서 검증한걸 믿는 방식으로 일단 가기로했음.
 		if (slotIndex < 1 || slotIndex > EQUIPMENT_LIST_COUNT)
 		{
 			std::cout << "잘못된 번호입니다. 다시 입력해주세요" << std::endl;
@@ -414,19 +435,20 @@ void EnterEquipState(PlayerInfo& playerInfo)
 		int equipIndex;
 		std::cin >> equipIndex;
 
-		// 사용자가 1부터 count(실제 화면에 뜬 마지막 번호) 사이를 골랐는지 검증
-		if (equipIndex < 1 || equipIndex > INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT || !playerInfo.IsEquipment(equipIndex - 1))
+		// 인벤토리 실제 인덱스
+		int inventoryIndex = equipIndex - 1;
+
+		const InventorySlot* slot = playerInfo.Inventory().GetSlot(inventoryIndex);
+
+		// 범위초과, 빈슬롯, 장비가 아닌 경우
+		if (slot == nullptr || playerInfo.IsEquipment(inventoryIndex))
 		{
 			std::cout << "잘못된 번호입니다. 다시 입력해주세요" << std::endl;
 			continue;
 		}
 
-		// 인벤토리 실제 인덱스
-		int inventoryIndex = equipIndex - 1;
-
-		const ItemInfo item = playerInfo.GetInventoryItemInfo(inventoryIndex);
-		const std::string saved_invName = item.name;
-		const std::string saved_equipName = playerInfo.GetEquipmentItemInfo(static_cast<int>(item.equipSlot)).name;
+		const std::string saved_invName = (*slot).item.name;
+		const std::string saved_equipName = playerInfo.GetEquipmentItemInfo(static_cast<int>((*slot).item.equipSlot)).name;
 
 		// 이 상태에서 특정 아이템(장비)를 골라야함.
 		// 상세 정보를 확인할껀지, 장착할껀지 ?
@@ -443,7 +465,8 @@ void EnterEquipState(PlayerInfo& playerInfo)
 		{
 		case 1:
 			// 장비 상세 정보만 확인하고 나옴.
-			PrintInventoryItemInfo(playerInfo, inventoryIndex);
+			// 수정 해야함
+			// PrintInventoryItemInfo(playerInfo, inventoryIndex);
 			break;
 		case 2:
 			switch(playerInfo.TryEquip(inventoryIndex))
@@ -469,6 +492,7 @@ void EnterEquipState(PlayerInfo& playerInfo)
 		}
 	}
 }
+
 void EnterShowEquipState(PlayerInfo& playerInfo)
 {
 	if (playerInfo.IsAllEquipmentSlotEmpty() == true)

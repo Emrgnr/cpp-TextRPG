@@ -1,6 +1,7 @@
 #pragma once
 
 class PlayerInfo;
+class InventorySlot;
 
 
 enum class CHECK_INVENTORY_STATE
@@ -36,8 +37,12 @@ void EnterPlayerCurrentEquipmentState(PlayerInfo& playerInfo);
 void EnterUnEquipState(PlayerInfo& playerInfo);
 void EnterEquipState(PlayerInfo& playerInfo);
 void EnterShowEquipState(PlayerInfo& playerInfo);
-void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, int realIndex);
-void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int realIndex, int itemIndex);
+
+// Review
+// 인덱스를 "현재"는 쓰지 않고 있어서 그냥 뻄.
+// 나중에 필요할 떄 추가하는데 큰 비용이 없음.
+void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& slot);
+void EnterMoveInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& slot, int moveIndex);
 
 // Helper Function
 int BuildEquipMap(const PlayerInfo& playerInfo, int equipmap[]);

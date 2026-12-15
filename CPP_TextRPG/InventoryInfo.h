@@ -67,6 +67,9 @@ public:
 	int BuildItemMap(int itemMap[]) const;
 
 	// - Review
+	// 범위를 초과했는지, 빈 슬롯이라면 nullptr을 반환. 
+	// 이외라면 포인터를 반환하도록 설정
+	// 참조로 주기에는 값이 존재하지않는 경우가 있을 수 있어서 이렇게 했다.
 	const InventorySlot* GetSlot(int index) const;
 
 private:

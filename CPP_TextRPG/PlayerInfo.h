@@ -63,7 +63,6 @@ public:
 	// Review
 	// 조회 함수는 false같은 기본값으로 주고, 동작 함수는 상태를 돌려준다.
 	// "인덱스를 슬롯으로 바꾸는 곳마다 한번"이 nullptr 검사의 기준
-
 	bool IsEquipment(int index) const 
 	{
 		const InventorySlot* slot = _inventory.GetSlot(index);
