@@ -52,7 +52,7 @@ public:
 public:
 	// - Review 
 	// 추후 삭제해야하나 호출처가 너무 많음. 현재 참조로 여러곳에서 호출중인데, null인 경우를 고려해야함.
-	// InventoryInfo쪽에 InventorySlot* GetSlot함수를 만들어두고, nullptr로 검증하여 호출부쪽에서는 인덱스가 아닌 참조로 받게 하는걸 생각중임
+	// InventoryInfo쪽에 InventorySlot* GetSlot함수를 만들어두고, nullptr로 검증하여 호출부쪽에서는 인덱스가 아닌 참조로 받게 하는걸 생각중임 
 	const ItemInfo& GetInventoryItemInfo(int index) const { return SlotAt(index).item; }
 	const InventorySlot& GetInventorySlot(int inventoryIndex) const { return SlotAt(inventoryIndex); }
 
@@ -66,7 +66,6 @@ public:
 
 	UnEquipItemState TryUnEquip(int equipmentIndex);
 	EquipItemState TryEquip(int inventoryIndex);
-
 	
 private:
 
