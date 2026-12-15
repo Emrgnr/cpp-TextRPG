@@ -69,20 +69,19 @@ void EnterItemBuyingState(PlayerInfo& playerInfo)
 				continue;
 			}
 
-			// 돈 보다 많이 구매한경우. 딱 맞춰 구매한건 제외 
-			if (playerInfo.HasMoney(buyingItemInfo.price * input) == false)
-			{
-				std::cout << "구매하려는 아이템 총 금액보다 현재 플레이어의 돈이 부족합니다." << std::endl;
-				std::cout << "구매할 아이템의 단일 금액 : " << buyingItemInfo.price << "원" << std::endl;
-				std::cout << "구매할 아이템의 개수 : " <<  input << "개" << std::endl;
-				std::cout << "구매할 아이템의 총 금액 : " << (buyingItemInfo.price * input) << "원" << std::endl;
-				std::cout << "현재 플레이어의 돈 : " << playerInfo.GetMoney() << "원" << std::endl;
-				return;
-			}
-
 			buyCount = input;
 			break;
 		}
+	}
+	// 돈 보다 많이 구매한경우. 딱 맞춰 구매한건 제외 
+	if (playerInfo.HasMoney(buyingItemInfo.price * buyCount) == false)
+	{
+		std::cout << "구매하려는 아이템 총 금액보다 현재 플레이어의 돈이 부족합니다." << std::endl;
+		std::cout << "구매할 아이템의 단일 금액 : " << buyingItemInfo.price << "원" << std::endl;
+		std::cout << "구매할 아이템의 개수 : " << buyCount << "개" << std::endl;
+		std::cout << "구매할 아이템의 총 금액 : " << (buyingItemInfo.price * buyCount) << "원" << std::endl;
+		std::cout << "현재 플레이어의 돈 : " << playerInfo.GetMoney() << "원" << std::endl;
+		return;
 	}
 
 	// 아이템 개수
