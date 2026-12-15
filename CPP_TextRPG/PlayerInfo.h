@@ -50,6 +50,7 @@ public:
 	void AddEquipBonus(const ItemInfo& item) { ApplyEquipBonus(item.hp, item.att, item.def, +1); }
 	void RemoveEquipBonus(const ItemInfo& item) { ApplyEquipBonus(item.hp, item.att, item.def, -1); }
 public:
+
 	// - Review 
 	// 추후 삭제해야하나 호출처가 너무 많음. 현재 참조로 여러곳에서 호출중인데, null인 경우를 고려해야함.
 	// InventoryInfo쪽에 InventorySlot* GetSlot함수를 만들어두고, nullptr로 검증하여 호출부쪽에서는 인덱스가 아닌 참조로 받게 하는걸 생각중임 
@@ -59,7 +60,16 @@ public:
 	InventoryAddItemState BuyItemToShop(const ItemInfo& item, int buyCount);
 	InventoryRemoveItemState SellItemToShop(const ItemInfo& item, int sellCount);
 
-	bool IsEquipment(int index) const { return SlotAt(index).item.type == ITEM_TYPE::Equipment; }
+	// Review
+	// 조회 함수는 false같은 기본값으로 주고, 동작 함수는 상태를 돌려준다.
+	// "인덱스를 슬롯으로 바꾸는 곳마다 한번"이 nullptr 검사의 기준
+
+	bool IsEquipment(int index) const 
+	{
+		const InventorySlot* slot = _inventory.GetSlot(index);
+		return slot != nullptr && slot->item.type == ITEM_TYPE::Equipment;
+	}
+
 	bool IsEquipmentSlotEmpty(int index) const { return _equipmentList[index].id == ITEM_NUMBER::NONE; }
 	const ItemInfo& GetEquipmentItemInfo(int index) const { return _equipmentList[index]; }
 	bool IsAllEquipmentSlotEmpty() const;
@@ -68,16 +78,10 @@ public:
 	EquipItemState TryEquip(int inventoryIndex);
 	
 private:
-
 	void CleanEquipmentSlot(int slotIndex)
 	{
 		_equipmentList[slotIndex] = ItemInfo();
 	}
-	// - Review
-	// 아이템 교체 및 슬롯 비우기는 삭제
-	// equip, unEquip쪽에서만 쓰고있고, public으로 바꿔서 inventoryInfo에 두기엔 좀 부담됨
-	// 기존에 있는 TryAddItem과 TryRemoveItem을 이용하면 동일한 기능을 하게 만들 수 있음.
-
 public:
 	// Review
 	// 인벤토리 접근용 함수. 일반 접근 + const 객체쪽에서 호출하는 용도
@@ -96,11 +100,6 @@ private:
 	int				_money;
 	int				_exp;
 	ItemInfo		_equipmentList[EQUIPMENT_LIST_COUNT]; // 무기, 투구, 손, 갑옷, 다리, 신발(0~5)
-	//InventorySlot	_inventory[INVENTORY_ROW_COUNT][INVENTORY_COL_COUNT];
-	
-
-	// - Review
-	// InventoryInfo를 멤버로 가지게한 뒤 플레이어쪽에서 해당 멤버로 인벤토리에 접근하도록 만들 계획
 	InventoryInfo	_inventory;
 
 };

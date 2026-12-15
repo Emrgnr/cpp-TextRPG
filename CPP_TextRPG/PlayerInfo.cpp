@@ -26,19 +26,26 @@ UnEquipItemState PlayerInfo::TryUnEquip(int equipmentIndex)
 }
 EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 {
-	// 인벤토리에서 선택한 장비를 찾을 수 없는 경우
-	if (_inventory.IsSlotEmpty(inventoryIndex) == true)
+	const InventorySlot* slot = _inventory.GetSlot(inventoryIndex);
+
+	// 범위 초과, 빈 슬롯
+	if (slot == nullptr)
 		return EquipItemState::NotFound;
 
+	// - Review
+	// 복사본을 넘긴다. 작업 이후에도 계속 써야하는값이니까 보존해야한다.
+	// 현재는 id를 기반으로 찾기에 복사본을 넘겨도 문제가 없다. 이 가정이 꺠지면 수정할 부분.
+	const ItemInfo item = slot->item;
+
 	// 장착시킬 장비의 타입이 들어갈 장비칸의 인덱스
-	int equipmentIndex = static_cast<int>(SlotAt(inventoryIndex).item.equipSlot);
+	int equipmentIndex = static_cast<int>(item.equipSlot);
 
 	// 장비칸에 빈 슬롯인지 검증 후 빈슬롯이라면 그냥 장착, 인벤토리 아이템 삭제
 	// 빈 슬롯이 아니라면(이미 장비가 있다면) 장비 교체
 	if (IsEquipmentSlotEmpty(equipmentIndex) == true)
 	{
 		// 인벤토리 아이템 정리
-		if (_inventory.TryRemoveItem(SlotAt(inventoryIndex).item) != InventoryRemoveItemState::Removed)
+		if (_inventory.TryRemoveItem(item) != InventoryRemoveItemState::Removed)
 			return EquipItemState::Error;
 
 		// 장착
@@ -52,13 +59,12 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 	else
 	{
 		// 아이템 위치 변경
-		const ItemInfo newItem = SlotAt(inventoryIndex).item;
 		const ItemInfo oldItem = _equipmentList[equipmentIndex];
 
 		// - Review
 		// 같은 id의 아이템은 현재 서로 구분이 필요없음
 		// 아이템마다 다른 값(내구도 등)이 생기면 해당 구조는 깨짐.
-		if (_inventory.TryRemoveItem(newItem) != InventoryRemoveItemState::Removed)
+		if (_inventory.TryRemoveItem(item) != InventoryRemoveItemState::Removed)
 			return EquipItemState::Error;
 
 		InventoryAddItemState addState = _inventory.TryAddItem(oldItem);   // 한 번만 호출
@@ -69,13 +75,14 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 			// - Review
 			// 장비는 스택할 수 있는 경우에는 Error가 실제로 나올 수 있음.
 			// 현재 구조상 올 수 없는 지점이지만 스택 케이스가 생기는 경우 도달할 수 있게됨
-			_inventory.TryAddItem(newItem);
+			// TryAddItem의 경우 방금 비웠으니 반드시 들어간다고 가정한다.
+			_inventory.TryAddItem(item);
 			return EquipItemState::Error;
 		}
 
-		_equipmentList[equipmentIndex] = newItem;
+		_equipmentList[equipmentIndex] = item;
 		RemoveEquipBonus(oldItem);
-		AddEquipBonus(newItem);
+		AddEquipBonus(item);
 		return EquipItemState::Swapped;
 	}
 

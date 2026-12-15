@@ -89,7 +89,7 @@ InventoryMoveItemState InventoryInfo::TryMoveItem(int fromIndex, int toIndex, in
 	return InventoryMoveItemState::Error;
 }
 
-int InventoryInfo::GetItemCount(ITEM_NUMBER itemId) const
+const int InventoryInfo::GetItemCount(ITEM_NUMBER itemId) const
 {
 	int itemCount = 0;
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
@@ -111,6 +111,17 @@ int InventoryInfo::BuildItemMap(int itemMap[]) const
 		}
 	}
 	return count;
+}
+
+const InventorySlot* InventoryInfo::GetSlot(int index) const
+{
+	if (index > INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT ||
+		index < 0 || 
+		IsSlotEmpty(index)
+		)
+		return nullptr;
+
+	return &At(index);
 }
 
 bool InventoryInfo::SwapInventoryItemSlot(int fromIndex, int toIndex)
