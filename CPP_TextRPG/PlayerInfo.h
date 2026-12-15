@@ -50,28 +50,19 @@ public:
 	void AddEquipBonus(const ItemInfo& item) { ApplyEquipBonus(item.hp, item.att, item.def, +1); }
 	void RemoveEquipBonus(const ItemInfo& item) { ApplyEquipBonus(item.hp, item.att, item.def, -1); }
 public:
-
-	// 인벤토리 아이템 전체 카운트를 반환
-	int GetInventoryItemCount(ITEM_NUMBER itemId) const;
-	bool IsAllEquipmentSlotEmpty() const;
-	int BuildInventoryItemMap(int itemMap[]) const;
-
-	const ItemInfo& GetInventoryItemInfo(int index) const { return SlotAt(index).item; }
-	const ItemInfo& GetEquipmentItemInfo(int index) const { return _equipmentList[index]; }
-
-
 	// - Review 
-	// 추후 삭제해야하나 호출처가 너무 많음. 현재 참조로 여러곳에서 호출중인데, null인 경우를 고려해야하기에 나중에 큰 수정이 있을 것 같음.
+	// 추후 삭제해야하나 호출처가 너무 많음. 현재 참조로 여러곳에서 호출중인데, null인 경우를 고려해야함.
+	// InventoryInfo쪽에 InventorySlot* GetSlot함수를 만들어두고, nullptr로 검증하여 호출부쪽에서는 인덱스가 아닌 참조로 받게 하는걸 생각중임
+	const ItemInfo& GetInventoryItemInfo(int index) const { return SlotAt(index).item; }
 	const InventorySlot& GetInventorySlot(int inventoryIndex) const { return SlotAt(inventoryIndex); }
-
-	
-	bool IsEquipment(int index) const { return GetInventoryItemInfo(index).type == ITEM_TYPE::Equipment; }
-	bool IsEquipmentSlotEmpty(int index) const { return _equipmentList[index].id == ITEM_NUMBER::NONE; }
-
 
 	InventoryAddItemState BuyItemToShop(const ItemInfo& item, int buyCount);
 	InventoryRemoveItemState SellItemToShop(const ItemInfo& item, int sellCount);
 
+	bool IsEquipment(int index) const { return SlotAt(index).item.type == ITEM_TYPE::Equipment; }
+	bool IsEquipmentSlotEmpty(int index) const { return _equipmentList[index].id == ITEM_NUMBER::NONE; }
+	const ItemInfo& GetEquipmentItemInfo(int index) const { return _equipmentList[index]; }
+	bool IsAllEquipmentSlotEmpty() const;
 
 	UnEquipItemState TryUnEquip(int equipmentIndex);
 	EquipItemState TryEquip(int inventoryIndex);
@@ -79,25 +70,15 @@ public:
 	
 private:
 
-
-
-	void CleanInventoryItem(int slotIndex)
-	{
-		SlotAt(slotIndex) = InventorySlot();
-	}
 	void CleanEquipmentSlot(int slotIndex)
 	{
 		_equipmentList[slotIndex] = ItemInfo();
 	}
+	// - Review
+	// 아이템 교체 및 슬롯 비우기는 삭제
+	// equip, unEquip쪽에서만 쓰고있고, public으로 바꿔서 inventoryInfo에 두기엔 좀 부담됨
+	// 기존에 있는 TryAddItem과 TryRemoveItem을 이용하면 동일한 기능을 하게 만들 수 있음.
 
-	// TODO : 카운트 이동은 없는 상황.
-	// 장비는 ItemInfo로 되어있어서 현재는 어쩔 수 없다.
-	void ChangeItemPosition(ItemInfo& item1, ItemInfo& item2)
-	{
-		ItemInfo temp = item1;
-		item1 = item2;
-		item2 = temp;
-	}
 public:
 	// Review
 	// 인벤토리 접근용 함수. 일반 접근 + const 객체쪽에서 호출하는 용도

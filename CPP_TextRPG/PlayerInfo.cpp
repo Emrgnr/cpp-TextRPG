@@ -44,7 +44,7 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 		AddEquipBonus(_equipmentList[equipmentIndex]);
 
 		// 인벤토리 아이템 정리
-		CleanInventoryItem(inventoryIndex);
+		_inventory.TryRemoveItem(SlotAt(inventoryIndex).item);
 
 		return EquipItemState::EmptySlot;
 	}
@@ -54,8 +54,17 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 		RemoveEquipBonus(_equipmentList[equipmentIndex]);
 		AddEquipBonus(SlotAt(inventoryIndex).item);
 
-		// 아이템 자체 위치 변경
-		ChangeItemPosition(_equipmentList[equipmentIndex], SlotAt(inventoryIndex).item);
+		// 아이템 위치 변경
+		const ItemInfo newItem = SlotAt(inventoryIndex).item;;
+		const ItemInfo oldItem = _equipmentList[equipmentIndex];
+
+		// - Review
+		// 같은 id의 아이템은 현재 서로 구분이 필요없음
+		// 아이템마다 다른 값(내구도 등)이 생기면 해당 구조는 깨짐.
+		_inventory.TryRemoveItem(newItem);
+		_equipmentList[equipmentIndex] = newItem;
+		_inventory.TryAddItem(oldItem);
+
 		return EquipItemState::Swapped;
 	}
 
@@ -90,18 +99,6 @@ InventoryRemoveItemState PlayerInfo::SellItemToShop(const ItemInfo& item, int se
 	return state;
 }
 
-// - Review
-// 인벤토리 정보 접근은 1차원 배열로 통일
-int PlayerInfo::GetInventoryItemCount(ITEM_NUMBER itemId) const
-{
-	int itemCount = 0;
-	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
-	{
-		if (SlotAt(slotIndex).item.id == itemId)
-			itemCount += SlotAt(slotIndex).count;
-	}
-	return itemCount;
-}
 bool PlayerInfo::IsAllEquipmentSlotEmpty() const
 {
 	for (int slotIndex = 0; slotIndex < EQUIPMENT_LIST_COUNT; slotIndex++)
@@ -111,18 +108,3 @@ bool PlayerInfo::IsAllEquipmentSlotEmpty() const
 	}
 	return true;
 }
-int PlayerInfo::BuildInventoryItemMap(int itemMap[]) const
-{
-	int count = 0;
-	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
-	{
-		// 빈 슬롯이 아닌 경우에만 채우기
-		if (_inventory.IsInventorySlotEmpty(slotIndex) == false)
-		{
-			itemMap[count++] = slotIndex;
-		}
-	}
-	return count;
-
-}
-

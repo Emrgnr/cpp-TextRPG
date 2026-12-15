@@ -89,6 +89,30 @@ InventoryMoveItemState InventoryInfo::TryMoveItem(int fromIndex, int toIndex, in
 	return InventoryMoveItemState::Error;
 }
 
+int InventoryInfo::GetInventoryItemCount(ITEM_NUMBER itemId) const
+{
+	int itemCount = 0;
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+	{
+		if (At(slotIndex).item.id == itemId)
+			itemCount += At(slotIndex).count;
+	}
+	return itemCount;
+}
+int InventoryInfo::BuildInventoryItemMap(int itemMap[]) const
+{
+	int count = 0;
+	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
+	{
+		// 빈 슬롯이 아닌 경우에만 채우기
+		if (IsInventorySlotEmpty(slotIndex) == false)
+		{
+			itemMap[count++] = slotIndex;
+		}
+	}
+	return count;
+}
+
 bool InventoryInfo::SwapInventoryItemSlot(int fromIndex, int toIndex)
 {
 	if (fromIndex == toIndex)

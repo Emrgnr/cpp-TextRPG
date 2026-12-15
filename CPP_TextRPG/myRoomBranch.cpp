@@ -16,7 +16,7 @@ void EnterPlayerCurrentInventoryState(PlayerInfo& playerInfo)
 
 		// 실제 인벤토리 아이템 위치 매핑 변수
 		int invMap[INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT] = {};
-		int invCount = playerInfo.BuildInventoryItemMap(invMap);
+		int invCount = playerInfo.Inventory().BuildInventoryItemMap(invMap);
 		if (invCount <= 0)
 		{
 			std::cout << "---------------------------------" << std::endl;
@@ -313,7 +313,7 @@ void EnterDeleteInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex)
 		{
 			std::cout << saved_itemName << " 아이템을 " << deleteItemCount << "개 버렸습니다. " << std::endl;
 
-			int remainCount = playerInfo.GetInventoryItemCount(saved_itemId);
+			int remainCount = playerInfo.Inventory().GetInventoryItemCount(saved_itemId);
 			if (remainCount > 0)
 			{
 				std::cout << "현재 인벤토리에 남은 해당 아이템의 총 개수: " << remainCount << std::endl;

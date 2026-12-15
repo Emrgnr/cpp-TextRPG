@@ -59,12 +59,15 @@ public:
 	// - Review
 	// 슬롯 Empty 체크 함수 이동 + 호출처 변경
 	// 아이템 슬롯 교체 함수 이동 + 내부에서만 호출
+	// 아이템 카운트 확인 함수 이동 + 호출처 변경
+	// 아이템 매칭 맵 생성 함수 이동 + 호출처 변경
 
 	bool IsInventorySlotEmpty(int index) const { return At(index).item.id == ITEM_NUMBER::NONE; }
+	int GetInventoryItemCount(ITEM_NUMBER itemId) const;
+	int BuildInventoryItemMap(int itemMap[]) const;
 
 private:
 	bool SwapInventoryItemSlot(int fromIndex, int toIndex);
-
 
 private:
 	struct SlotResultForAdd
