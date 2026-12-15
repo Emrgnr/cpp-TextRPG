@@ -31,6 +31,8 @@ EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 	// 범위 초과, 빈 슬롯
 	if (slot == nullptr)
 		return EquipItemState::NotFound;
+	if (IsEquipment(inventoryIndex) == false)
+		return EquipItemState::Error;
 
 	// - Review
 	// 복사본을 넘긴다. 작업 이후에도 계속 써야하는값이니까 보존해야한다.

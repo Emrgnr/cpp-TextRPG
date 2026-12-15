@@ -32,7 +32,7 @@ void PrintInventory(const PlayerInfo& playerInfo)
 }
 
 // Review 
-// 기존에 GetInventoryItemInfo를 했던 부분 GetSlot으로 검증 및 출력까지 담당
+// 기존에 GetInventoryItemInfo를 했던 부분 GetOccupiedSlot으로 검증 및 출력까지 담당
 // 인덱스를 슬롯 정보로 해석하는 구간이기에, nullptr 검사를 해줬다.
 // 하나의 인덱스를 받고 해당 정보를 보여주는게 아니라, 순회하면서 보여주는 개념이라 이미 검증된걸 넘겨준다는 개념이 성립하지 않는다.
 // 안에서 검증한다.

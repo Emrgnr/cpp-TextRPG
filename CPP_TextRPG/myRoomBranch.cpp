@@ -207,10 +207,11 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& sl
 	int newMoveIndex;
 	std::cin >> newMoveIndex;
 
-	const InventorySlot* newSlot = playerInfo.Inventory().GetOccupiedSlot(newMoveIndex - 1);
+	// Review
+	// 빈슬롯인 경우가 잘못된게 아니기에, GetSlot으로만 호출한다.
+	const InventorySlot* newSlot = playerInfo.Inventory().GetSlot(newMoveIndex - 1);
 
-	// 
-	if (playerInfo.Inventory().IsValidIndex(newMoveIndex-1))
+	if (newSlot == nullptr)
 	{
 		std::cout << "잘못된 번호입니다." << std::endl;
 		return;
@@ -228,6 +229,7 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, const InventorySlot& sl
 
 	const std::string oldName = slot.item.name;
 	const std::string newName = (*newSlot).item.name;
+	
 
 	// switch 예외
 	switch (switchInput)
@@ -376,7 +378,7 @@ void EnterUnEquipState(PlayerInfo& playerInfo)
 		std::cin >> slotIndex;
 
 		// Review
-		// 인벤토리 아이템이 아니라서 GetSlot으로 검증할 수 없다.
+		// 인벤토리 아이템이 아니라서 GetOcuppiedSlot으로 검증할 수 없다.
 		// 위에서 검증한걸 믿는 방식으로 일단 가기로했음.
 		if (slotIndex < 1 || slotIndex > EQUIPMENT_LIST_COUNT)
 		{

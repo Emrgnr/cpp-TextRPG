@@ -2,6 +2,9 @@
 
 InventoryAddItemState InventoryInfo::TryAddItem(const ItemInfo& item, int count)
 {
+	if (count <= 0)
+		return InventoryAddItemState::Error;
+
 	// FindSlot
 	SlotResultForAdd result = FindSlotResultForAdd(item, count);
 	int slotIndex = result.slotIndex;
@@ -18,6 +21,9 @@ InventoryAddItemState InventoryInfo::TryAddItem(const ItemInfo& item, int count)
 
 InventoryRemoveItemState InventoryInfo::TryRemoveItem(const ItemInfo& item, int count)
 {
+	if (count <= 0)
+		return InventoryRemoveItemState::Error;
+
 	SlotResultForRemove result = FindSlotResultForRemove(item, count);
 
 	// Not Found, Not Enough
@@ -42,8 +48,8 @@ InventoryMoveItemState InventoryInfo::TryMoveItem(int fromIndex, int toIndex, in
 	if (fromIndex == toIndex)
 		return InventoryMoveItemState::SameSlot;
 
-	if ((fromIndex < 0 || fromIndex >= slotMax) ||
-		(toIndex < 0 || toIndex >= slotMax))
+	if (IsValidIndex(fromIndex) == false &&
+		IsValidIndex(toIndex) == false)
 		return InventoryMoveItemState::OutOfRange;
 
 	InventorySlot& from = At(fromIndex);
@@ -53,7 +59,7 @@ InventoryMoveItemState InventoryInfo::TryMoveItem(int fromIndex, int toIndex, in
 		return InventoryMoveItemState::NotEnough;
 
 	// 빈슬롯인 경우
-	if (IsSlotEmpty(toIndex) == true)
+	if (to.IsEmpty() == true)
 	{
 		to.item = from.item;
 		to.count = count;
@@ -105,7 +111,7 @@ int InventoryInfo::BuildItemMap(int itemMap[]) const
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 	{
 		// 빈 슬롯이 아닌 경우에만 채우기
-		if (IsSlotEmpty(slotIndex) == false)
+		if (At(slotIndex).IsEmpty() == false)
 		{
 			itemMap[count++] = slotIndex;
 		}
@@ -115,7 +121,15 @@ int InventoryInfo::BuildItemMap(int itemMap[]) const
 
 const InventorySlot* InventoryInfo::GetOccupiedSlot(int index) const
 {
-	if (IsValidIndex(index)|| IsSlotEmpty(index))
+	if (IsValidIndex(index) == false|| At(index).IsEmpty() == true)
+		return nullptr;
+
+	return &At(index);
+}
+
+const InventorySlot* InventoryInfo::GetSlot(int index) const
+{
+	if (IsValidIndex(index) == false)
 		return nullptr;
 
 	return &At(index);
@@ -157,7 +171,7 @@ InventoryInfo::SlotResultForAdd InventoryInfo::FindSlotResultForAdd(const ItemIn
 	}
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 	{
-		if (At(slotIndex).item.id == static_cast<ITEM_NUMBER>(-1))
+		if (At(slotIndex).item.id == ITEM_NUMBER::NONE)
 		{
 			return { slotIndex, InventoryAddItemState::EmptySlot };
 		}

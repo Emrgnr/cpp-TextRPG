@@ -40,6 +40,7 @@ struct InventorySlot
 	int count = 0;
 
 	bool HasMutipleItems() const { return item.stackable && count > 1; }
+	bool IsEmpty() const { return item.id == ITEM_NUMBER::NONE; }
 };
 
 // - Review
@@ -62,18 +63,21 @@ public:
 	// 아이템 카운트 확인 함수 이동 + 호출처 변경
 	// 아이템 매칭 맵 생성 함수 이동 + 호출처 변경
 
-	bool IsSlotEmpty(int index) const { return At(index).item.id == ITEM_NUMBER::NONE; }
+
 	const int GetItemCount(ITEM_NUMBER itemId) const;
 	int BuildItemMap(int itemMap[]) const;
-
 	// - Review
-	// 범위를 초과했는지, 빈 슬롯이라면 nullptr을 반환. 
-	// 이외라면 포인터를 반환하도록 설정
-	// 참조로 주기에는 값이 존재하지않는 경우가 있을 수 있어서 이렇게 했다.
+	// 범위를 초과했는지, 빈슬롯인지를 조건으로 두고 Slot의 포인터를 반환한다.
+	// 아이템이 실제로 존재하는지를 검증하는 용도이다
 	const InventorySlot* GetOccupiedSlot(int index) const;
-	bool IsValidIndex(int) const;
+
+	// 범위를 초과했는지만 본다. 말 그대로 정상적인 "슬롯"을 가져오는지 확인하고 포인터를 반환한다.
+
+	const InventorySlot* GetSlot(int index) const;
+	bool IsValidIndex(int index) const;
 private:
 	bool SwapInventoryItemSlot(int fromIndex, int toIndex);
+
 
 private:
 	struct SlotResultForAdd
