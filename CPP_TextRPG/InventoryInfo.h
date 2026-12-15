@@ -8,6 +8,17 @@ enum class InventoryAddItemState
 	Full,
 	Error
 };
+enum class InventoryMoveItemState
+{
+	EmptySlot,
+	Stacked,
+	Swapped,
+	NotEnough,
+	OutOfRange,
+	SameSlot,
+	SwapPartial,
+	Error
+};
 
 // - Review
 // GetMaxSlotCount로 접근하도록 만들 예정
@@ -31,11 +42,21 @@ class InventoryInfo
 public:
 	// 아이템 추가, 삭제, 이동 등 인벤토리 검증 등
 	// - Review
-	// 아이템 추가 부분 이동
+	// 아이템 추가 부분 이동 +  호출처 변경
+	// 아이템 이동 부분 이동 + 호출처 변경
 
 	InventoryAddItemState TryAddItem(const ItemInfo& item, int count = 1);
+	InventoryMoveItemState TryMoveItem(int fromIndex, int toIndex, int count);
 
-	// 임시 public
+	// - Review
+	// 슬롯 Empty 체크 함수 이동 + 호출처 변경
+	// 아이템 슬롯 교체 함수 이동 + 내부에서만 호출
+	bool IsInventorySlotEmpty(int index) const { return At(index).item.id == ITEM_NUMBER::NONE; }
+
+
+private:
+	bool SwapInventoryItemSlot(int fromIndex, int toIndex);
+
 
 private:
 	struct SlotResultForAdd
@@ -44,6 +65,7 @@ private:
 		InventoryAddItemState state;
 	};
 	SlotResultForAdd FindSlotResultForAdd(const ItemInfo& item, int addCount) const;
+
 
 public:
 	InventorySlot& At(int index) { return _slots[index]; }

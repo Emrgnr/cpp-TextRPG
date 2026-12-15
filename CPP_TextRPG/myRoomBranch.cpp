@@ -213,7 +213,7 @@ void EnterMoveInventoryItemState(PlayerInfo& playerInfo, int inventoryIndex, int
 	{
 		// 이동
 	case 1:
-		switch (playerInfo.TryMoveItem(moveItemIndex - 1, newMoveIndex - 1, moveItemCount))
+		switch (playerInfo.Inventory().TryMoveItem(moveItemIndex - 1, newMoveIndex - 1, moveItemCount))
 		{
 		case InventoryMoveItemState::EmptySlot:
 			std::cout << "새로운 위치로 이동이 완료되었습니다. " << std::endl;

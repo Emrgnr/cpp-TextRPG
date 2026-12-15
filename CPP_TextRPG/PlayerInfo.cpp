@@ -1,59 +1,6 @@
 #include "PlayerInfo.h"
 #include <iostream>
 
-InventoryMoveItemState PlayerInfo::TryMoveItem(int fromIndex, int toIndex, int count)
-{
-	const int slotMax = INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT;
-
-	if (fromIndex == toIndex)
-		return InventoryMoveItemState::SameSlot;
-
-	if ((fromIndex < 0 || fromIndex >= slotMax) ||
-		(toIndex < 0 || toIndex >= slotMax))
-		return InventoryMoveItemState::OutOfRange;
-
-	InventorySlot& from = SlotAt(fromIndex);
-	InventorySlot& to = SlotAt(toIndex);
-
-	if (count < 1 || count > from.count)
-		return InventoryMoveItemState::NotEnough;
-
-	// 빈슬롯인 경우
-	if (IsInventorySlotEmpty(toIndex) == true)
-	{
-		to.item = from.item;
-		to.count = count;
-
-		from.count -= count;
-		if (from.count == 0)
-			from.item = ItemInfo();
-
-		return InventoryMoveItemState::EmptySlot;
-	}
-	// 동일한 아이템이면서 stackable한 경우
-	else if ((from.item.id == to.item.id) && to.item.stackable == true)
-	{
-		to.count += count;
-
-		from.count -= count;
-		if (from.count == 0)
-			from.item = ItemInfo();
-
-		return InventoryMoveItemState::Stacked;
-	}
-	// 서로 다른 아이템이거나 장비인 경우
-	else
-	{
-		// 아이템이 존재하는 경우 일부만 옮길 수 없다.
-		if (count != from.count)
-			return InventoryMoveItemState::SwapPartial;
-
-		SwapInventoryItemSlot(fromIndex, toIndex);
-		return InventoryMoveItemState::Swapped;
-	}
-
-	return InventoryMoveItemState::Error;
-}
 InventoryRemoveItemState PlayerInfo::TryRemoveItem(const ItemInfo& item, int count)
 {
 	SlotResultForRemove result = FindSlotResultForRemove(item, count);
@@ -98,7 +45,7 @@ UnEquipItemState PlayerInfo::TryUnEquip(int equipmentIndex)
 EquipItemState PlayerInfo::TryEquip(int inventoryIndex)
 {
 	// 인벤토리에서 선택한 장비를 찾을 수 없는 경우
-	if (IsInventorySlotEmpty(inventoryIndex) == true)
+	if (_inventory.IsInventorySlotEmpty(inventoryIndex) == true)
 		return EquipItemState::NotFound;
 
 	// 장착시킬 장비의 타입이 들어갈 장비칸의 인덱스
@@ -188,7 +135,7 @@ int PlayerInfo::BuildInventoryItemMap(int itemMap[]) const
 	for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
 	{
 		// 빈 슬롯이 아닌 경우에만 채우기
-		if (IsInventorySlotEmpty(slotIndex) == false)
+		if (_inventory.IsInventorySlotEmpty(slotIndex) == false)
 		{
 			itemMap[count++] = slotIndex;
 		}

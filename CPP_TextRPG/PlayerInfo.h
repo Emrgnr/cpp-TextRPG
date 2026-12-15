@@ -11,17 +11,7 @@ enum class InventoryRemoveItemState
 	NotEnough,
 	Error
 };
-enum class InventoryMoveItemState
-{
-	EmptySlot,
-	Stacked,
-	Swapped,
-	NotEnough,
-	OutOfRange,
-	SameSlot,
-	SwapPartial,
-	Error
-};
+
 enum class EquipItemState
 {
 	EmptySlot,
@@ -77,7 +67,7 @@ public:
 	const ItemInfo& GetEquipmentItemInfo(int index) const { return _equipmentList[index]; }
 	const InventorySlot& GetInventorySlot(int inventoryIndex) const { return SlotAt(inventoryIndex); }
 
-	bool IsInventorySlotEmpty(int index) const { return SlotAt(index).item.id == ITEM_NUMBER::NONE; }
+	
 	bool IsEquipment(int index) const { return GetInventoryItemInfo(index).type == ITEM_TYPE::Equipment; }
 	bool IsEquipmentSlotEmpty(int index) const { return _equipmentList[index].id == ITEM_NUMBER::NONE; }
 
@@ -85,7 +75,6 @@ public:
 	InventoryAddItemState BuyItemToShop(const ItemInfo& item, int buyCount);
 	InventoryRemoveItemState SellItemToShop(const ItemInfo& item, int sellCount);
 
-	InventoryMoveItemState TryMoveItem(int fromIndex, int toIndex, int count);
 	InventoryRemoveItemState TryRemoveItem(const ItemInfo& item, int count = 1);
 	UnEquipItemState TryUnEquip(int equipmentIndex);
 	EquipItemState TryEquip(int inventoryIndex);
@@ -128,20 +117,6 @@ private:
 		item1 = item2;
 		item2 = temp;
 	}
-	bool SwapInventoryItemSlot(int fromIndex, int toIndex)
-	{
-		if (fromIndex == toIndex)
-			return false;
-
-		InventorySlot& from = SlotAt(fromIndex);
-		InventorySlot& to = SlotAt(toIndex);
-
-		InventorySlot temp = from;
-		from = to;
-		to = temp;
-		return true;
-	}
-
 public:
 	// Review
 	// 인벤토리 접근용 함수. 일반 접근 + const 객체쪽에서 호출하는 용도

@@ -10,17 +10,89 @@ InventoryAddItemState InventoryInfo::TryAddItem(const ItemInfo& item, int count)
 		result.state != InventoryAddItemState::Error)
 	{
 		At(slotIndex).item = item;
-		// count°ªÀÇ ÃÊ±â°ªÀÌ ¹İµå½Ã 0ÀÌ¶ó´Â º¸ÀåÀÌ ÀÖ¾î¾ßÇÑ´Ù.
+		// countê°’ì˜ ì´ˆê¸°ê°’ì´ ë°˜ë“œì‹œ 0ì´ë¼ëŠ” ë³´ì¥ì´ ìˆì–´ì•¼í•œë‹¤.
 		At(slotIndex).count += count;
 	}
 	return result.state;
 }
 
 
+InventoryMoveItemState InventoryInfo::TryMoveItem(int fromIndex, int toIndex, int count)
+{
+	const int slotMax = INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT;
+
+	if (fromIndex == toIndex)
+		return InventoryMoveItemState::SameSlot;
+
+	if ((fromIndex < 0 || fromIndex >= slotMax) ||
+		(toIndex < 0 || toIndex >= slotMax))
+		return InventoryMoveItemState::OutOfRange;
+
+	InventorySlot& from = At(fromIndex);
+	InventorySlot& to = At(toIndex);
+
+	if (count < 1 || count > from.count)
+		return InventoryMoveItemState::NotEnough;
+
+	// ë¹ˆìŠ¬ë¡¯ì¸ ê²½ìš°
+	if (IsInventorySlotEmpty(toIndex) == true)
+	{
+		to.item = from.item;
+		to.count = count;
+
+		from.count -= count;
+		if (from.count == 0)
+			from.item = ItemInfo();
+
+		return InventoryMoveItemState::EmptySlot;
+	}
+	// ë™ì¼í•œ ì•„ì´í…œì´ë©´ì„œ stackableí•œ ê²½ìš°
+	else if ((from.item.id == to.item.id) && to.item.stackable == true)
+	{
+		to.count += count;
+
+		from.count -= count;
+		if (from.count == 0)
+			from.item = ItemInfo();
+
+		return InventoryMoveItemState::Stacked;
+	}
+	// ì„œë¡œ ë‹¤ë¥¸ ì•„ì´í…œì´ê±°ë‚˜ ì¥ë¹„ì¸ ê²½ìš°
+	else
+	{
+		// ì•„ì´í…œì´ ì¡´ì¬í•˜ëŠ” ê²½ìš° ì¼ë¶€ë§Œ ì˜®ê¸¸ ìˆ˜ ì—†ë‹¤.
+		if (count != from.count)
+			return InventoryMoveItemState::SwapPartial;
+
+		SwapInventoryItemSlot(fromIndex, toIndex);
+		return InventoryMoveItemState::Swapped;
+	}
+
+	return InventoryMoveItemState::Error;
+}
+
+
+
+bool InventoryInfo::SwapInventoryItemSlot(int fromIndex, int toIndex)
+{
+	if (fromIndex == toIndex)
+		return false;
+
+	InventorySlot& from = At(fromIndex);
+	InventorySlot& to = At(toIndex);
+
+	InventorySlot temp = from;
+	from = to;
+	to = temp;
+	return true;
+}
+
+
+
 InventoryInfo::SlotResultForAdd InventoryInfo::FindSlotResultForAdd(const ItemInfo& item, int addCount) const
 {
-	// ½ºÅÃ »óÇÑÀÌ Á¤ÇØÁ®ÀÖ´Ù¸é Á¶°Ç »õ·Î Ãß°¡(ÀÌ¹Ì ½ºÅÃÀÌ ²Ë Â÷¼­ ´õ Ãß°¡ÇÒ ¼ö ¾ø´Â °æ¿ì°¡ Á¸ÀçÇÒ ¼ö ÀÖÀ½.)
-	// addCount´Â ÀÌ·± °æ¿ì »ç¿ëÇÏ´Â ¿ëµµ
+	// ìŠ¤íƒ ìƒí•œì´ ì •í•´ì ¸ìˆë‹¤ë©´ ì¡°ê±´ ìƒˆë¡œ ì¶”ê°€(ì´ë¯¸ ìŠ¤íƒì´ ê½‰ ì°¨ì„œ ë” ì¶”ê°€í•  ìˆ˜ ì—†ëŠ” ê²½ìš°ê°€ ì¡´ì¬í•  ìˆ˜ ìˆìŒ.)
+	// addCountëŠ” ì´ëŸ° ê²½ìš° ì‚¬ìš©í•˜ëŠ” ìš©ë„
 	if (item.stackable == true)
 	{
 		for (int slotIndex = 0; slotIndex < INVENTORY_ROW_COUNT * INVENTORY_COL_COUNT; slotIndex++)
@@ -37,6 +109,6 @@ InventoryInfo::SlotResultForAdd InventoryInfo::FindSlotResultForAdd(const ItemIn
 		}
 	}
 
-	// ÇöÀç´Â ÀÎº¥Åä¸®°¡ ²Ë Âù °æ¿ì¸¸ ¿¹¿Ü·Î ÇØ´ç
+	// í˜„ì¬ëŠ” ì¸ë²¤í† ë¦¬ê°€ ê½‰ ì°¬ ê²½ìš°ë§Œ ì˜ˆì™¸ë¡œ í•´ë‹¹
 	return { -1, InventoryAddItemState::Full };
 }
